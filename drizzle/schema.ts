@@ -25,4 +25,93 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Companies table - stores company information for valuations
+ */
+export const companies = mysqlTable("companies", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  industry: varchar("industry", { length: 100 }).notNull(),
+  description: text("description"),
+  revenue: int("revenue"), // in CHF
+  ebitda: int("ebitda"), // in CHF
+  employees: int("employees"),
+  foundedYear: int("foundedYear"),
+  location: varchar("location", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Company = typeof companies.$inferSelect;
+export type InsertCompany = typeof companies.$inferInsert;
+
+/**
+ * Valuations table - stores all company valuations
+ */
+export const valuations = mysqlTable("valuations", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  companyId: int("companyId"),
+  companyName: varchar("companyName", { length: 255 }).notNull(),
+  method: mysqlEnum("method", ["EBITDA", "DCF", "MARKET", "SUBSTANCE", "PRACTITIONERS"]).notNull(),
+  
+  // Input Data (stored as JSON for flexibility)
+  inputData: text("inputData").notNull(), // JSON string
+  
+  // Results
+  valuation: int("valuation").notNull(), // Main result in CHF
+  valuationMin: int("valuationMin"), // Min value for range-based methods
+  valuationMax: int("valuationMax"), // Max value for range-based methods
+  
+  // Detailed calculation results (JSON)
+  details: text("details").notNull(), // JSON string with method-specific details
+  
+  // Metadata
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Valuation = typeof valuations.$inferSelect;
+export type InsertValuation = typeof valuations.$inferInsert;
+
+/**
+ * Forecasts table - stores AI-generated forecasts
+ */
+export const forecasts = mysqlTable("forecasts", {
+  id: int("id").autoincrement().primaryKey(),
+  valuationId: int("valuationId").notNull().unique(),
+  
+  // Forecast data from AI (JSON)
+  years: text("years").notNull(), // JSON array of yearly projections
+  assumptions: text("assumptions").notNull(), // JSON array of assumptions
+  risks: text("risks").notNull(), // JSON array of risks
+  opportunities: text("opportunities").notNull(), // JSON array of opportunities
+  marketTrends: text("marketTrends").notNull(), // JSON array of market trends
+  
+  // Metadata
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Forecast = typeof forecasts.$inferSelect;
+export type InsertForecast = typeof forecasts.$inferInsert;
+
+/**
+ * Reports table - stores generated PDF reports
+ */
+export const reports = mysqlTable("reports", {
+  id: int("id").autoincrement().primaryKey(),
+  valuationId: int("valuationId").notNull(),
+  userId: int("userId").notNull(),
+  
+  // Report file information
+  fileKey: varchar("fileKey", { length: 500 }).notNull(), // S3 key
+  fileUrl: varchar("fileUrl", { length: 1000 }).notNull(), // S3 URL
+  fileName: varchar("fileName", { length: 255 }).notNull(),
+  
+  // Metadata
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Report = typeof reports.$inferSelect;
+export type InsertReport = typeof reports.$inferInsert;

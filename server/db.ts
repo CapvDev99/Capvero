@@ -1,6 +1,17 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, 
+  users,
+  companies,
+  InsertCompany,
+  valuations,
+  InsertValuation,
+  forecasts,
+  InsertForecast,
+  reports,
+  InsertReport
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +100,75 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Valuation queries
+export async function createValuation(data: InsertValuation) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(valuations).values(data);
+  return result;
+}
+
+export async function getValuationById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(valuations).where(eq(valuations.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserValuations(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(valuations).where(eq(valuations.userId, userId)).orderBy(valuations.createdAt);
+}
+
+// Company queries
+export async function createCompany(data: InsertCompany) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(companies).values(data);
+  return result;
+}
+
+export async function getUserCompanies(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(companies).where(eq(companies.userId, userId)).orderBy(companies.createdAt);
+}
+
+// Forecast queries
+export async function createForecast(data: InsertForecast) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(forecasts).values(data);
+  return result;
+}
+
+export async function getForecastByValuationId(valuationId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(forecasts).where(eq(forecasts.valuationId, valuationId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// Report queries
+export async function createReport(data: InsertReport) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(reports).values(data);
+  return result;
+}
+
+export async function getReportsByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(reports).where(eq(reports.userId, userId)).orderBy(reports.createdAt);
+}

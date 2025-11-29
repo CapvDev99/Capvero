@@ -1,7 +1,17 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import { 
+  createValuation, 
+  getUserValuations, 
+  getValuationById,
+  createForecast,
+  getForecastByValuationId,
+  createReport,
+  getReportsByUserId
+} from "./db";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -17,12 +27,304 @@ export const appRouter = router({
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  // Valuations Router
+  valuations: router({
+    // EBITDA Method
+    calculateEBITDA: protectedProcedure
+      .input(z.object({
+        companyName: z.string(),
+        ebitda: z.number().positive(),
+        industry: z.string(),
+        adjustments: z.number().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { calculateEBITDA } = await import("./lib/valuations/ebitda");
+        const result = calculateEBITDA({
+          ebitda: input.ebitda,
+          industry: input.industry,
+          adjustments: input.adjustments,
+        });
+
+        // Save to database
+        await createValuation({
+          userId: ctx.user.id,
+          companyName: input.companyName,
+          method: "EBITDA",
+          inputData: JSON.stringify(input),
+          valuation: result.valuationAvg,
+          valuationMin: result.valuationMin,
+          valuationMax: result.valuationMax,
+          details: JSON.stringify(result),
+        });
+
+        return result;
+      }),
+
+    // DCF Method
+    calculateDCF: protectedProcedure
+      .input(z.object({
+        companyName: z.string(),
+        freeCashFlow: z.number().positive(),
+        growthRate: z.number().min(0).max(1),
+        discountRate: z.number().min(0).max(1),
+        years: z.number().int().positive(),
+        terminalGrowthRate: z.number().min(0).max(1),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { calculateDCF } = await import("./lib/valuations/dcf");
+        const result = calculateDCF({
+          freeCashFlow: input.freeCashFlow,
+          growthRate: input.growthRate,
+          discountRate: input.discountRate,
+          years: input.years,
+          terminalGrowthRate: input.terminalGrowthRate,
+        });
+
+        await createValuation({
+          userId: ctx.user.id,
+          companyName: input.companyName,
+          method: "DCF",
+          inputData: JSON.stringify(input),
+          valuation: result.enterpriseValue,
+          details: JSON.stringify(result),
+        });
+
+        return result;
+      }),
+
+    // Market Method
+    calculateMarket: protectedProcedure
+      .input(z.object({
+        companyName: z.string(),
+        revenue: z.number().positive(),
+        ebitda: z.number().positive(),
+        industry: z.string(),
+        size: z.enum(["small", "medium", "large"]),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { calculateMarketValue } = await import("./lib/valuations/market");
+        const result = calculateMarketValue({
+          revenue: input.revenue,
+          ebitda: input.ebitda,
+          industry: input.industry,
+          size: input.size,
+        });
+
+        await createValuation({
+          userId: ctx.user.id,
+          companyName: input.companyName,
+          method: "MARKET",
+          inputData: JSON.stringify(input),
+          valuation: result.averageValuation,
+          details: JSON.stringify(result),
+        });
+
+        return result;
+      }),
+
+    // Substance Method
+    calculateSubstance: protectedProcedure
+      .input(z.object({
+        companyName: z.string(),
+        fixedAssets: z.number().nonnegative(),
+        currentAssets: z.number().nonnegative(),
+        intangibleAssets: z.number().nonnegative(),
+        currentLiabilities: z.number().nonnegative(),
+        longTermLiabilities: z.number().nonnegative(),
+        marketValueAdjustments: z.object({
+          fixedAssets: z.number().optional(),
+          intangibleAssets: z.number().optional(),
+        }).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { calculateSubstanceValue } = await import("./lib/valuations/substance");
+        const result = calculateSubstanceValue({
+          fixedAssets: input.fixedAssets,
+          currentAssets: input.currentAssets,
+          intangibleAssets: input.intangibleAssets,
+          currentLiabilities: input.currentLiabilities,
+          longTermLiabilities: input.longTermLiabilities,
+          marketValueAdjustments: input.marketValueAdjustments,
+        });
+
+        await createValuation({
+          userId: ctx.user.id,
+          companyName: input.companyName,
+          method: "SUBSTANCE",
+          inputData: JSON.stringify(input),
+          valuation: result.substanceValue,
+          details: JSON.stringify(result),
+        });
+
+        return result;
+      }),
+
+    // Practitioners Method
+    calculatePractitioners: protectedProcedure
+      .input(z.object({
+        companyName: z.string(),
+        averageProfit: z.number().positive(),
+        capitalizationRate: z.number().min(0).max(1),
+        substanceValue: z.number().nonnegative(),
+        adjustments: z.object({
+          ownerSalary: z.number().optional(),
+          oneTimeExpenses: z.number().optional(),
+        }).optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { calculatePractitionersValue } = await import("./lib/valuations/practitioners");
+        const result = calculatePractitionersValue({
+          averageProfit: input.averageProfit,
+          capitalizationRate: input.capitalizationRate,
+          substanceValue: input.substanceValue,
+          adjustments: input.adjustments,
+        });
+
+        await createValuation({
+          userId: ctx.user.id,
+          companyName: input.companyName,
+          method: "PRACTITIONERS",
+          inputData: JSON.stringify(input),
+          valuation: result.practitionersValue,
+          details: JSON.stringify(result),
+        });
+
+        return result;
+      }),
+
+    // Get user's valuations
+    list: protectedProcedure.query(async ({ ctx }) => {
+      return getUserValuations(ctx.user.id);
+    }),
+
+    // Get single valuation
+    getById: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ input }) => {
+        return getValuationById(input.id);
+      }),
+
+    // Get available industries
+    getIndustries: publicProcedure.query(async () => {
+      const { getAvailableIndustries } = await import("./lib/valuations/ebitda");
+      return getAvailableIndustries();
+    }),
+  }),
+
+  // AI Forecast Router
+  forecast: router({
+    // Generate forecast for a company
+    generate: protectedProcedure
+      .input(z.object({
+        companyName: z.string(),
+        industry: z.string(),
+        revenue: z.number().positive(),
+        ebitda: z.number().positive(),
+        valuationId: z.number().optional(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { generateForecast } = await import("./lib/ai/forecast");
+        
+        const result = await generateForecast({
+          companyName: input.companyName,
+          industry: input.industry,
+          revenue: input.revenue,
+          ebitda: input.ebitda,
+        });
+
+        // Save forecast to database if valuationId is provided
+        if (input.valuationId) {
+          await createForecast({
+            valuationId: input.valuationId,
+            years: JSON.stringify(result.years),
+            assumptions: JSON.stringify(result.assumptions),
+            risks: JSON.stringify(result.risks),
+            opportunities: JSON.stringify(result.opportunities),
+            marketTrends: JSON.stringify(result.marketTrends),
+          });
+        }
+
+        return result;
+      }),
+
+    // Get forecast by valuation ID
+    getByValuationId: protectedProcedure
+      .input(z.object({ valuationId: z.number() }))
+      .query(async ({ input }) => {
+        const forecast = await getForecastByValuationId(input.valuationId);
+        if (!forecast) return null;
+
+        return {
+          years: JSON.parse(forecast.years),
+          assumptions: JSON.parse(forecast.assumptions),
+          risks: JSON.parse(forecast.risks),
+          opportunities: JSON.parse(forecast.opportunities),
+          marketTrends: JSON.parse(forecast.marketTrends),
+        };
+      }),
+  }),
+
+  // Reports Router
+  reports: router({
+    // Generate PDF report for a valuation
+    generate: protectedProcedure
+      .input(z.object({
+        valuationId: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { generateValuationReport } = await import("./lib/pdf/generator");
+        
+        // Get valuation data
+        const valuation = await getValuationById(input.valuationId);
+        if (!valuation) {
+          throw new Error("Bewertung nicht gefunden");
+        }
+
+        // Get forecast if available
+        const forecast = await getForecastByValuationId(input.valuationId);
+        const forecastData = forecast ? {
+          years: JSON.parse(forecast.years),
+          assumptions: JSON.parse(forecast.assumptions),
+          risks: JSON.parse(forecast.risks),
+          opportunities: JSON.parse(forecast.opportunities),
+        } : undefined;
+
+        // Generate PDF
+        const { fileKey, fileUrl, fileName } = await generateValuationReport(
+          {
+            valuationId: valuation.id,
+            companyName: valuation.companyName,
+            method: valuation.method,
+            valuation: valuation.valuation,
+            valuationMin: valuation.valuationMin || undefined,
+            valuationMax: valuation.valuationMax || undefined,
+            details: JSON.parse(valuation.details),
+            createdAt: valuation.createdAt,
+            forecast: forecastData,
+          },
+          ctx.user.id
+        );
+
+        // Save report metadata to database
+        await createReport({
+          valuationId: valuation.id,
+          userId: ctx.user.id,
+          fileKey,
+          fileUrl,
+          fileName,
+        });
+
+        return {
+          fileUrl,
+          fileName,
+        };
+      }),
+
+    // Get user's reports
+    list: protectedProcedure.query(async ({ ctx }) => {
+      return getReportsByUserId(ctx.user.id);
+    }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;

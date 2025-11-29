@@ -5,12 +5,21 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Dashboard from "./pages/dashboard/Dashboard";
+import NewValuation from "./pages/dashboard/NewValuation";
+import EBITDAForm from "./pages/dashboard/valuations/EBITDAForm";
+import DCFForm from "./pages/dashboard/valuations/DCFForm";
+import ValuationResult from "./pages/dashboard/ValuationResult";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path={"/"} component={Home} />
+      <Route path={"/dashboard"} component={Dashboard} />
+      <Route path={"/dashboard/new-valuation"} component={NewValuation} />
+      <Route path={"/dashboard/valuation/ebitda"} component={EBITDAForm} />
+      <Route path={"/dashboard/valuation/dcf"} component={DCFForm} />
+      <Route path={"/dashboard/result/:method"} component={ValuationResult} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

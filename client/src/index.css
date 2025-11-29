@@ -43,15 +43,18 @@
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
+  /* Capvero Primary: Blue (#3b82f6) */
+  --primary: oklch(0.623 0.214 259.815);
+  --primary-foreground: oklch(1 0 0);
+  --sidebar-primary: oklch(0.623 0.214 259.815);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  
+  /* Capvero Charts: Blue, Green, Orange */
+  --chart-1: oklch(0.623 0.214 259.815); /* Blue #3b82f6 */
+  --chart-2: oklch(0.647 0.178 162.48); /* Green #10b981 */
+  --chart-3: oklch(0.755 0.156 73.35); /* Orange #f59e0b */
+  --chart-4: oklch(0.488 0.243 264.376); /* Dark Blue #1d4ed8 */
+  --chart-5: oklch(0.577 0.245 27.325); /* Red for destructive */
   --radius: 0.65rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.235 0.015 65);

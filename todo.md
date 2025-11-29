@@ -1,0 +1,58 @@
+# Capvero - Project TODO
+
+## Phase 1: Datenbank-Schema und Core Setup
+- [x] Datenbank-Schema für Valuations, Forecasts, Companies erstellen
+- [x] Drizzle Schema pushen und migrieren
+
+## Phase 2: Authentication System
+- [ ] NextAuth.js mit Manus OAuth konfigurieren
+- [ ] Protected Routes einrichten
+- [ ] User Roles (Admin/User) implementieren
+
+## Phase 3: Landing Page & UI Foundation
+- [ ] Design-System von capvero.io übernehmen## Phase 3: Landing Page & UI
+- [x] Landing Page mit Hero Section erstellen
+- [x] Navigation Header mit Glassmorphism-Effekt
+- [x] Favicon und Assets integrieren## Phase 4: Bewertungsmethoden (Business Logic)
+- [x] EBITDA-Methode implementieren
+- [x] DCF-Methode implementieren
+- [x] Marktwertmethode implementieren
+- [x] Substanzwertmethode implementieren
+- [x] Praktikermethode implementieren
+- [x] Bewertungsformular-UI erstellen
+- [x] API Routes für alle Methoden
+
+## Phase 5: AI-Integration
+- [x] Manus OpenAI API Integration (Gemini 2.5 Flash)
+- [x] 5-Jahres-Prognose Generator
+- [x] Branchen-Analyse
+- [x] Risiko-Assessment
+- [ ] AI-Prognose UI mit Charts
+
+## Phase 6: PDF-Report-Generierung
+- [x] PDF-Generator mit Schweizer Standard-Layout
+- [x] Report-Template mit Capvero-Branding
+- [x] Download-Funktionalität
+- [x] Report-Vorschau
+
+## Phase 7: Dashboard & Übersicht
+- [x] User Dashboard mit Bewertungsübersicht
+- [x] Historische Daten anzeigen
+- [ ] Statistiken und Charts
+- [ ] Filter und Sortierung
+
+## Phase 8: Testing & Qualitätssicherung
+- [ ] Vitest Tests für alle Bewertungsmethoden
+- [ ] API Integration Tests
+- [ ] UI Component Tests
+- [ ] End-to-End Testing
+
+## Phase 9: Deployment & Dokumentation
+- [ ] GitHub Repository Setup (CapveroZero)
+- [ ] Vercel Deployment
+- [ ] Environment Variables konfigurieren
+- [ ] README.md mit Setup-Anleitung
+- [ ] Domain-Setup Dokumentation
+
+## Bugs & Issues
+(Keine bisher)
