@@ -141,21 +141,33 @@ export default function DetailedValuation() {
     },
   });
 
-  const handleDataExtracted = (balanceSheet: any, incomeStatement: any) => {
-    // Update balance sheets with uploaded data
+  const handleDataExtracted = (balanceSheetsData: any[], incomeStatementsData: any[]) => {
+    // Update all 3 years with uploaded data
     const updatedBalanceSheets = [...balanceSheets];
-    updatedBalanceSheets[currentYearIndex] = {
-      ...updatedBalanceSheets[currentYearIndex],
-      ...balanceSheet,
-    };
-    setBalanceSheets(updatedBalanceSheets);
-    
-    // Update income statements with uploaded data
     const updatedIncomeStatements = [...incomeStatements];
-    updatedIncomeStatements[currentYearIndex] = {
-      ...updatedIncomeStatements[currentYearIndex],
-      ...incomeStatement,
-    };
+    
+    // Map extracted data to years (2025, 2024, 2023 -> index 2, 1, 0)
+    balanceSheetsData.forEach((bs, idx) => {
+      const yearIndex = 2 - idx; // 2025->2, 2024->1, 2023->0
+      if (yearIndex >= 0 && yearIndex < 3) {
+        updatedBalanceSheets[yearIndex] = {
+          ...updatedBalanceSheets[yearIndex],
+          ...bs,
+        };
+      }
+    });
+    
+    incomeStatementsData.forEach((is, idx) => {
+      const yearIndex = 2 - idx; // 2025->2, 2024->1, 2023->0
+      if (yearIndex >= 0 && yearIndex < 3) {
+        updatedIncomeStatements[yearIndex] = {
+          ...updatedIncomeStatements[yearIndex],
+          ...is,
+        };
+      }
+    });
+    
+    setBalanceSheets(updatedBalanceSheets);
     setIncomeStatements(updatedIncomeStatements);
     
     setHasUploadedData(true);

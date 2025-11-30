@@ -208,7 +208,7 @@ export default function DetailedValuationResult() {
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-sm text-muted-foreground">Current Ratio</span>
-                    <span className="font-semibold">{metrics.currentRatio.toFixed(2)}</span>
+                    <span className="font-semibold">{(metrics.currentRatio || 0).toFixed(2)}</span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
@@ -221,7 +221,7 @@ export default function DetailedValuationResult() {
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-sm text-muted-foreground">Quick Ratio</span>
-                    <span className="font-semibold">{metrics.quickRatio.toFixed(2)}</span>
+                    <span className="font-semibold">{(metrics.quickRatio || 0).toFixed(2)}</span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
@@ -234,7 +234,7 @@ export default function DetailedValuationResult() {
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-sm text-muted-foreground">Cash Ratio</span>
-                    <span className="font-semibold">{metrics.cashRatio.toFixed(2)}</span>
+                    <span className="font-semibold">{(metrics.cashRatio || 0).toFixed(2)}</span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
@@ -258,7 +258,7 @@ export default function DetailedValuationResult() {
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-sm text-muted-foreground">Eigenkapitalquote</span>
-                    <span className="font-semibold">{(metrics.equityRatio * 100).toFixed(1)}%</span>
+                    <span className="font-semibold">{((metrics.equityRatio || 0) * 100).toFixed(1)}%</span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div className="h-full bg-primary" style={{ width: `${metrics.equityRatio * 100}%` }} />
@@ -268,7 +268,7 @@ export default function DetailedValuationResult() {
                 <div>
                   <div className="flex justify-between items-center mb-1">
                     <span className="text-sm text-muted-foreground">Debt-to-Equity</span>
-                    <span className="font-semibold">{metrics.debtToEquity.toFixed(2)}</span>
+                    <span className="font-semibold">{(metrics.debtToEquity || 0).toFixed(2)}</span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div

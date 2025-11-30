@@ -564,10 +564,17 @@ export const appRouter = router({
             balanceSheetData = parseBexioBalanceSheet(text);
             incomeStatementData = parseBexioIncomeStatement(text);
           } else if (input.fileType === "excel") {
-            // Extract from Excel
-            const rows = extractFromExcel(buffer);
-            balanceSheetData = mapBexioAccountsToCapvero(rows);
-            incomeStatementData = mapBexioIncomeStatementAccounts(rows);
+            // Extract from Template Excel (3 years)
+            const { extractBalanceSheetsFromTemplate, extractIncomeStatementsFromTemplate } = await import("./lib/extractors/templateExtractor");
+            const balanceSheets = extractBalanceSheetsFromTemplate(buffer);
+            const incomeStatements = extractIncomeStatementsFromTemplate(buffer);
+            
+            // Return all 3 years
+            return {
+              success: true,
+              balanceSheets, // Array of 3 years
+              incomeStatements, // Array of 3 years
+            };
           } else if (input.fileType === "csv") {
             // Extract from CSV
             const csvString = buffer.toString("utf-8");

@@ -28,7 +28,7 @@ interface ExtractedData {
 }
 
 interface FileUploadSectionProps {
-  onDataExtracted?: (balanceSheet: ExtractedData, incomeStatement: any) => void;
+  onDataExtracted?: (balanceSheets: ExtractedData[], incomeStatements: any[]) => void;
 }
 
 export function FileUploadSection({ onDataExtracted }: FileUploadSectionProps) {
@@ -39,11 +39,16 @@ export function FileUploadSection({ onDataExtracted }: FileUploadSectionProps) {
 
   const extractMutation = trpc.fileExtraction.extractFromFile.useMutation({
     onSuccess: (data) => {
-      setExtractedData(data.balanceSheet);
-      toast.success("Bilanz und Erfolgsrechnung erfolgreich extrahiert!");
-      // Callback to parent component
+      // Handle both single object (CSV/PDF) and array (Excel template)
+      const balanceSheets = (Array.isArray(data.balanceSheets) ? data.balanceSheets : [data.balanceSheet]).filter(Boolean) as ExtractedData[];
+      const incomeStatements = (Array.isArray(data.incomeStatements) ? data.incomeStatements : [data.incomeStatement]).filter(Boolean);
+      
+      setExtractedData(balanceSheets[0]); // Show first year for preview
+      toast.success(`Daten für ${balanceSheets.length} Jahr(e) erfolgreich extrahiert!`);
+      
+      // Callback to parent component with arrays
       if (onDataExtracted) {
-        onDataExtracted(data.balanceSheet, data.incomeStatement);
+        onDataExtracted(balanceSheets, incomeStatements);
       }
     },
     onError: (error) => {
@@ -79,16 +84,15 @@ export function FileUploadSection({ onDataExtracted }: FileUploadSectionProps) {
   };
 
   const processFile = (selectedFile: File) => {
-    // Validate file type
+    // Validate file type (PDF disabled - too error-prone)
     const validTypes = [
-      "application/pdf",
       "application/vnd.ms-excel",
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "text/csv",
     ];
 
     if (!validTypes.includes(selectedFile.type)) {
-      toast.error("Ungültiges Dateiformat. Bitte laden Sie eine PDF, Excel oder CSV Datei hoch.");
+      toast.error("Ungültiges Dateiformat. Bitte laden Sie eine Excel (.xlsx, .xls) oder CSV Datei hoch.");
       return;
     }
 
@@ -177,8 +181,8 @@ export function FileUploadSection({ onDataExtracted }: FileUploadSectionProps) {
         <CardHeader>
           <CardTitle>Bilanz hochladen</CardTitle>
           <CardDescription>
-            Laden Sie Ihre Bexio-Bilanz als PDF, Excel oder CSV hoch. Das System extrahiert automatisch alle
-            Bilanzpositionen.
+            Laden Sie Ihre Bexio-Bilanz als Excel oder CSV hoch. Das System extrahiert automatisch alle
+            Bilanzpositionen aus den strukturierten Daten.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -199,14 +203,14 @@ export function FileUploadSection({ onDataExtracted }: FileUploadSectionProps) {
                 Datei hierher ziehen oder klicken zum Hochladen
               </p>
               <p className="text-sm text-muted-foreground">
-                Unterstützte Formate: PDF, Excel (.xlsx, .xls), CSV
+                Unterstützte Formate: Excel (.xlsx, .xls), CSV
               </p>
               <p className="text-xs text-muted-foreground mt-2">Maximale Dateigrösse: 10MB</p>
 
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.xlsx,.xls,.csv"
+                accept=".xlsx,.xls,.csv"
                 onChange={handleFileSelect}
                 className="hidden"
               />

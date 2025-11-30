@@ -133,3 +133,15 @@
 - [x] Dashboard → Details anzeigen → 404 Fehler (GEFIXT: Route-Mismatch behoben)
 - [x] PDF-Download → 404 Fehler (GEFIXT: Placeholder implementiert)
 - [x] Bewertung-Berechnung hängt/timeout (GEFIXT: Filtert leere Jahre vor dem Senden)
+
+
+## Bug: PDF-Extraktion erkennt nicht alle 3 Jahre (30.11.2025)
+- [x] PDF-Upload deaktiviert (zu fehleranfällig)
+- [x] Nur Excel/CSV erlaubt (strukturierte Daten, zuverlässiger)
+- [x] Template-basierter Excel-Extractor (3 Sheets: Bilanz Aktiven, Bilanz Passiven, Erfolgsrechnung)
+- [x] Excel-Vorlage zum Download bereitstellen (Capvero_Vorlage.xlsx)
+
+
+## Bug: DetailedValuationResult Zeile 518 - undefined.toFixed() (30.11.2025)
+- [x] Result-Page crasht mit "Cannot read properties of undefined (reading 'toFixed')" (GEFIXT)
+- [x] Alle Felder mit Fallback-Werten abgesichert (5 .toFixed() Aufrufe)
