@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, companies, InsertCompany, valuations, InsertValuation, forecasts, InsertForecast, reports, InsertReport, detailedBalances, InsertDetailedBalance, incomeStatements, InsertIncomeStatement } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -127,7 +127,7 @@ export async function getUserValuations(userId: number) {
   const db = await getDb();
   if (!db) return [];
   
-  return db.select().from(valuations).where(eq(valuations.userId, userId)).orderBy(valuations.createdAt);
+  return db.select().from(valuations).where(eq(valuations.userId, userId)).orderBy(desc(valuations.createdAt));
 }
 
 // Company queries

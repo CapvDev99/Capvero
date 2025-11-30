@@ -165,7 +165,7 @@ export default function Dashboard() {
                       <div>
                         <CardTitle>{valuation.companyName}</CardTitle>
                         <CardDescription>
-                          {getMethodName(valuation.method)} • {" "}
+                          {getMethodName(valuation.method, valuation.mode)} • {" "}
                           {new Date(valuation.createdAt).toLocaleDateString("de-CH")}
                         </CardDescription>
                       </div>
@@ -205,7 +205,12 @@ export default function Dashboard() {
   );
 }
 
-function getMethodName(method: string): string {
+function getMethodName(method: string, mode?: string): string {
+  // Detailed valuations show "Detaillierte Bewertung" regardless of method
+  if (mode === "DETAILED") {
+    return "Detaillierte Bewertung";
+  }
+  
   const names: Record<string, string> = {
     EBITDA: "EBITDA-Methode",
     DCF: "DCF-Methode",

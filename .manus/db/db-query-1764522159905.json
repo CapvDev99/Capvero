@@ -1,0 +1,106 @@
+{
+  "query": "SELECT id, companyName, method, mode, valuation, createdAt FROM valuations ORDER BY createdAt DESC LIMIT 12;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 4TJwh6p9YQNb1jY.1f4a86140d98 --database mnLNWP6MVi7HKvLEBsLcpt --execute SELECT id, companyName, method, mode, valuation, createdAt FROM valuations ORDER BY createdAt DESC LIMIT 12;",
+  "rows": [
+    {
+      "id": "240001",
+      "companyName": "Test Chart Fix AG",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "4000000",
+      "createdAt": "2025-11-30 16:53:45"
+    },
+    {
+      "id": "210001",
+      "companyName": "Manuell AG Test V7",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "525789",
+      "createdAt": "2025-11-30 16:44:00"
+    },
+    {
+      "id": "180001",
+      "companyName": "Test 4V",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "1581689",
+      "createdAt": "2025-11-30 16:19:45"
+    },
+    {
+      "id": "150003",
+      "companyName": "teM",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "-1800000",
+      "createdAt": "2025-11-30 15:44:50"
+    },
+    {
+      "id": "150002",
+      "companyName": "Manuell Lang",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "-1080000",
+      "createdAt": "2025-11-30 15:40:26"
+    },
+    {
+      "id": "150001",
+      "companyName": "Muster Kurz",
+      "method": "COMPREHENSIVE",
+      "mode": "QUICK",
+      "valuation": "817136",
+      "createdAt": "2025-11-30 15:36:40"
+    },
+    {
+      "id": "120001",
+      "companyName": "Test 4V",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "2084470",
+      "createdAt": "2025-11-30 15:26:24"
+    },
+    {
+      "id": "90002",
+      "companyName": "Test Upload",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "-12412500",
+      "createdAt": "2025-11-30 15:04:14"
+    },
+    {
+      "id": "90001",
+      "companyName": "Test Debug ",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "0",
+      "createdAt": "2025-11-30 14:58:16"
+    },
+    {
+      "id": "60001",
+      "companyName": "TEST 3v AG Upload",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "0",
+      "createdAt": "2025-11-30 14:53:38"
+    },
+    {
+      "id": "30001",
+      "companyName": "TEST 3v AG Upload",
+      "method": "COMPREHENSIVE",
+      "mode": "DETAILED",
+      "valuation": "0",
+      "createdAt": "2025-11-30 14:44:10"
+    },
+    {
+      "id": "1",
+      "companyName": "TEST AG",
+      "method": "COMPREHENSIVE",
+      "mode": "QUICK",
+      "valuation": "2927791",
+      "createdAt": "2025-11-30 13:13:26"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tcompanyName\tmethod\tmode\tvaluation\tcreatedAt\n240001\tTest Chart Fix AG\tCOMPREHENSIVE\tDETAILED\t4000000\t2025-11-30 16:53:45\n210001\tManuell AG Test V7\tCOMPREHENSIVE\tDETAILED\t525789\t2025-11-30 16:44:00\n180001\tTest 4V\tCOMPREHENSIVE\tDETAILED\t1581689\t2025-11-30 16:19:45\n150003\tteM\tCOMPREHENSIVE\tDETAILED\t-1800000\t2025-11-30 15:44:50\n150002\tManuell Lang\tCOMPREHENSIVE\tDETAILED\t-1080000\t2025-11-30 15:40:26\n150001\tMuster Kurz\tCOMPREHENSIVE\tQUICK\t817136\t2025-11-30 15:36:40\n120001\tTest 4V\tCOMPREHENSIVE\tDETAILED\t2084470\t2025-11-30 15:26:24\n90002\tTest Upload\tCOMPREHENSIVE\tDETAILED\t-12412500\t2025-11-30 15:04:14\n90001\tTest Debug \tCOMPREHENSIVE\tDETAILED\t0\t2025-11-30 14:58:16\n60001\tTEST 3v AG Upload\tCOMPREHENSIVE\tDETAILED\t0\t2025-11-30 14:53:38\n30001\tTEST 3v AG Upload\tCOMPREHENSIVE\tDETAILED\t0\t2025-11-30 14:44:10\n1\tTEST AG\tCOMPREHENSIVE\tQUICK\t2927791\t2025-11-30 13:13:26\n",
+  "stderr": "",
+  "execution_time_ms": 48
+}

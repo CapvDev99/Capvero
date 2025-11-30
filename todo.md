@@ -169,3 +169,9 @@
 ## Kritische Bugs (30.11.2025 - 17:45)
 - [x] Bilanz-Struktur Chart zeigt nur Passiven-Chart (Aktiven-Chart fehlt) - GEFIXT: currentAssets/fixedAssets zum FinancialRatios Interface hinzugefügt
 - [ ] PDF-Download wirft Fehler: 500 Server Error (nicht .toLocaleString() - wahrscheinlich S3 Upload Problem)
+
+
+## Bug: Dashboard zeigt nicht alle Bewertungen (30.11.2025 - 18:00)
+- [x] Letzte zwei Bewertungen werden nicht im Dashboard angezeigt - GEFIXT: Sortierung auf DESC geändert
+- [x] Dashboard Query debuggen (valuations.list) - GEFIXT: orderBy(desc(valuations.createdAt))
+- [x] Detaillierte Bewertungen zeigen falschen Label - GEFIXT: getMethodName berücksichtigt jetzt mode
