@@ -18,6 +18,29 @@ export default function Dashboard() {
 
   // Fetch user's valuations
   const { data: valuations, isLoading: valuationsLoading } = trpc.valuations.list.useQuery();
+  
+  // PDF download mutations
+  const generateDetailedPdf = trpc.reports.generateDetailed.useMutation();
+  const generateComprehensivePdf = trpc.reports.generateComprehensive.useMutation();
+
+  const handlePdfDownload = async (valuationId: number, mode: string) => {
+    try {
+      let result;
+      if (mode === "DETAILED") {
+        result = await generateDetailedPdf.mutateAsync({ valuationId });
+      } else {
+        result = await generateComprehensivePdf.mutateAsync({ valuationId });
+      }
+      
+      // Open PDF in new tab
+      if (result?.fileUrl) {
+        window.open(result.fileUrl, "_blank");
+      }
+    } catch (error) {
+      console.error("PDF-Download fehlgeschlagen:", error);
+      alert("PDF-Download fehlgeschlagen. Bitte versuchen Sie es erneut.");
+    }
+  };
 
   if (authLoading || valuationsLoading) {
     return (
@@ -189,7 +212,7 @@ export default function Dashboard() {
                           Details anzeigen
                         </Button>
                       </Link>
-                      <Button variant="ghost" size="sm" onClick={() => handlePdfDownload(valuation.id)}>
+                      <Button variant="ghost" size="sm" onClick={() => handlePdfDownload(valuation.id, valuation.mode)}>
                         <FileText className="mr-2 h-4 w-4" />
                         PDF Download
                       </Button>
@@ -235,8 +258,4 @@ function getDetailsUrl(valuation: any): string {
   return `/dashboard/result/${valuation.method.toLowerCase()}?id=${valuation.id}`;
 }
 
-function handlePdfDownload(valuationId: number) {
-  // TODO: Implement PDF download
-  console.log("PDF Download for valuation:", valuationId);
-  alert("PDF-Download wird in K\u00fcrze implementiert!");
-}
+

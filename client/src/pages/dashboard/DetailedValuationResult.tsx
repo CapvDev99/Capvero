@@ -18,7 +18,7 @@ import {
 import { Link, useLocation, useRoute } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { BarChart, Bar, PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 const COLORS = {
   primary: "hsl(var(--primary))",
@@ -27,6 +27,86 @@ const COLORS = {
   chart4: "hsl(var(--chart-4))",
   chart5: "hsl(var(--chart-5))",
 };
+
+// Excel Export Button Component
+function ExcelExportButton({ valuation, details }: { valuation: any; details: any }) {
+  const handleExport = async () => {
+    try {
+      const XLSX = await import('xlsx');
+      
+      // Create workbook
+      const wb = XLSX.utils.book_new();
+      
+      // Sheet 1: Overview
+      const overviewData = [
+        ['Capvero - Detaillierte Bewertung'],
+        [],
+        ['Unternehmen', valuation.companyName],
+        ['Bewertungsdatum', new Date(valuation.createdAt).toLocaleDateString('de-CH')],
+        [],
+        ['Unternehmenswert'],
+        ['Minimum', valuation.valuationMin || valuation.valuation * 0.85],
+        ['Empfohlener Wert', valuation.valuation],
+        ['Maximum', valuation.valuationMax || valuation.valuation * 1.15],
+        [],
+        ['Vertrauensstufe', `${details.confidence}%`],
+      ];
+      const ws1 = XLSX.utils.aoa_to_sheet(overviewData);
+      XLSX.utils.book_append_sheet(wb, ws1, 'Übersicht');
+      
+      // Sheet 2: Financial Ratios
+      if (details.ratios) {
+        const ratiosData = [
+          ['Finanzkennzahlen'],
+          [],
+          ['Liquidität'],
+          ['Current Ratio', details.ratios.currentRatio],
+          ['Quick Ratio', details.ratios.quickRatio],
+          ['Cash Ratio', details.ratios.cashRatio],
+          [],
+          ['Solvenz'],
+          ['Eigenkapitalquote', `${details.ratios.equityRatio}%`],
+          ['Debt-to-Equity', details.ratios.debtToEquityRatio],
+          ['Working Capital', details.ratios.workingCapital],
+          [],
+          ['Bilanz'],
+          ['Total Assets', details.ratios.totalAssets],
+          ['Umlaufvermögen', details.ratios.currentAssets],
+          ['Anlagevermögen', details.ratios.fixedAssets],
+          ['Total Liabilities', details.ratios.totalLiabilities],
+          ['Total Equity', details.ratios.totalEquity],
+        ];
+        const ws2 = XLSX.utils.aoa_to_sheet(ratiosData);
+        XLSX.utils.book_append_sheet(wb, ws2, 'Kennzahlen');
+      }
+      
+      // Sheet 3: Recommendation
+      const recommendationData = [
+        ['Empfehlung'],
+        [],
+        [details.recommendation || 'Keine Empfehlung verfügbar'],
+      ];
+      const ws3 = XLSX.utils.aoa_to_sheet(recommendationData);
+      XLSX.utils.book_append_sheet(wb, ws3, 'Empfehlung');
+      
+      // Generate file
+      const fileName = `capvero-bewertung-${valuation.companyName.replace(/\s+/g, '-')}-${Date.now()}.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      
+      toast.success('Excel-Export erfolgreich!');
+    } catch (error) {
+      console.error('Excel-Export fehlgeschlagen:', error);
+      toast.error('Excel-Export fehlgeschlagen. Bitte versuchen Sie es erneut.');
+    }
+  };
+
+  return (
+    <Button onClick={handleExport} variant="outline">
+      <Download className="mr-2 h-4 w-4" />
+      Excel Export
+    </Button>
+  );
+}
 
 function DownloadPDFButton({ valuationId }: { valuationId: number | null }) {
   const generateReportMutation = trpc.reports.generateDetailed.useMutation({
@@ -89,6 +169,106 @@ function QualityBadge({ quality }: QualityBadgeProps) {
       <div className={`w-2 h-2 rounded-full ${color}`} />
       {label}
     </Badge>
+  );
+}
+
+// Time Series Charts Component
+function TimeSeriesCharts({ valuationId }: { valuationId: number | null }) {
+  const { data: timeSeriesData, isLoading } = trpc.valuations.getTimeSeriesData.useQuery(
+    { valuationId: valuationId! },
+    { enabled: !!valuationId }
+  );
+
+  if (isLoading) {
+    return (
+      <Card className="mb-8">
+        <CardHeader>
+          <CardTitle>3-Jahres-Vergleich</CardTitle>
+          <CardDescription>Entwicklung der Kennzahlen über 3 Jahre</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-center h-64">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!timeSeriesData || timeSeriesData.length === 0) {
+    return null;
+  }
+
+  return (
+    <Card className="mb-8">
+      <CardHeader>
+        <CardTitle>3-Jahres-Vergleich</CardTitle>
+        <CardDescription>Entwicklung der Kennzahlen über 3 Jahre</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Revenue Chart */}
+          <div>
+            <h4 className="text-sm font-medium mb-4">Umsatz</h4>
+            <ResponsiveContainer width="100%" height={250}>
+              <LineChart data={timeSeriesData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="year" />
+                <YAxis tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`} />
+                <Tooltip formatter={(value: number) => `CHF ${value.toLocaleString("de-CH")}`} />
+                <Legend />
+                <Line type="monotone" dataKey="revenue" stroke={COLORS.primary} strokeWidth={2} name="Umsatz" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* EBITDA Chart */}
+          <div>
+            <h4 className="text-sm font-medium mb-4">EBITDA</h4>
+            <ResponsiveContainer width="100%" height={250}>
+              <LineChart data={timeSeriesData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="year" />
+                <YAxis tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`} />
+                <Tooltip formatter={(value: number) => `CHF ${value.toLocaleString("de-CH")}`} />
+                <Legend />
+                <Line type="monotone" dataKey="ebitda" stroke={COLORS.chart2} strokeWidth={2} name="EBITDA" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Equity Ratio Chart */}
+          <div>
+            <h4 className="text-sm font-medium mb-4">Eigenkapitalquote</h4>
+            <ResponsiveContainer width="100%" height={250}>
+              <LineChart data={timeSeriesData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="year" />
+                <YAxis tickFormatter={(value) => `${value}%`} />
+                <Tooltip formatter={(value: number) => `${value}%`} />
+                <Legend />
+                <Line type="monotone" dataKey="equityRatio" stroke={COLORS.chart3} strokeWidth={2} name="Eigenkapitalquote" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Total Assets Chart */}
+          <div>
+            <h4 className="text-sm font-medium mb-4">Bilanzsumme</h4>
+            <ResponsiveContainer width="100%" height={250}>
+              <LineChart data={timeSeriesData}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="year" />
+                <YAxis tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`} />
+                <Tooltip formatter={(value: number) => `CHF ${value.toLocaleString("de-CH")}`} />
+                <Legend />
+                <Line type="monotone" dataKey="totalAssets" stroke={COLORS.chart4} strokeWidth={2} name="Bilanzsumme" />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -182,7 +362,10 @@ export default function DetailedValuationResult() {
                   Detaillierte Bewertung • {new Date(valuation.createdAt).toLocaleDateString("de-CH")}
                 </p>
               </div>
-              <DownloadPDFButton valuationId={valuationId} />
+              <div className="flex gap-2">
+                <ExcelExportButton valuation={valuation} details={details} />
+                <DownloadPDFButton valuationId={valuationId} />
+              </div>
             </div>
           </div>
 
@@ -422,6 +605,9 @@ export default function DetailedValuationResult() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Time Series Charts - 3-Jahres-Vergleich */}
+          <TimeSeriesCharts valuationId={valuationId} />
 
           {/* Valuation Adjustments */}
           {adjustments && adjustments.length > 0 && (

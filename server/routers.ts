@@ -13,7 +13,9 @@ import {
   getForecastByValuationId,
   createReport,
   getReportsByUserId,
-  createDetailedBalance
+  createDetailedBalance,
+  getDetailedBalancesByValuationId,
+  getIncomeStatementsByValuationId
 } from "./db";
 import { calculateComprehensive } from "./lib/valuations/comprehensive";
 import { calculateDetailedValuation } from "./lib/valuations/detailed/detailedValuation";
@@ -207,6 +209,31 @@ export const appRouter = router({
       .input(z.object({ id: z.number() }))
       .query(async ({ input }) => {
         return getValuationById(input.id);
+      }),
+
+    // Get time series data for charts
+    getTimeSeriesData: protectedProcedure
+      .input(z.object({ valuationId: z.number() }))
+      .query(async ({ input }) => {
+        const balances = await getDetailedBalancesByValuationId(input.valuationId);
+        const incomeStatements = await getIncomeStatementsByValuationId(input.valuationId);
+        
+        // Combine data by year
+        const timeSeriesData = balances.map((balance: any) => {
+          const income = incomeStatements.find((i: any) => i.year === balance.year);
+          const totalEquity = balance.shareCapital + balance.retainedEarnings + balance.currentYearProfit;
+          const equityRatio = balance.totalAssets > 0 ? (totalEquity / balance.totalAssets) * 100 : 0;
+          
+          return {
+            year: balance.year,
+            revenue: income?.revenue || 0,
+            ebitda: income?.ebitda || 0,
+            equityRatio: Math.round(equityRatio * 10) / 10, // Round to 1 decimal
+            totalAssets: balance.totalAssets,
+          };
+        });
+        
+        return timeSeriesData.sort((a: any, b: any) => a.year - b.year);
       }),
 
     // Get available industries

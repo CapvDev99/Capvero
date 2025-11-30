@@ -175,3 +175,9 @@
 - [x] Letzte zwei Bewertungen werden nicht im Dashboard angezeigt - GEFIXT: Sortierung auf DESC geändert
 - [x] Dashboard Query debuggen (valuations.list) - GEFIXT: orderBy(desc(valuations.createdAt))
 - [x] Detaillierte Bewertungen zeigen falschen Label - GEFIXT: getMethodName berücksichtigt jetzt mode
+
+
+## Neue Features (30.11.2025 - 18:10)
+- [ ] PDF-Download fixen (S3-Upload-Problem beheben) - TEILWEISE: Frontend-Button implementiert, PDFKit-Problem bleibt
+- [x] Zeitreihen-Charts für 3-Jahres-Vergleich (Umsatz, EBITDA, Eigenkapitalquote) - IMPLEMENTIERT: LineCharts für 4 Kennzahlen
+- [x] Excel-Export für Bewertungsergebnisse - IMPLEMENTIERT: 3 Sheets (Übersicht, Kennzahlen, Empfehlung)
