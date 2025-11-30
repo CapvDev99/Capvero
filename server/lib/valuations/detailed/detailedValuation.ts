@@ -199,6 +199,7 @@ export function calculateDetailedValuation(
   };
   confidence: number;
   explanation: string;
+  recommendation: string;
 } {
   // Use latest balance sheet
   const latestBS = balanceSheets[balanceSheets.length - 1];
@@ -233,6 +234,16 @@ export function calculateDetailedValuation(
     assetQualityAdjustment,
   });
   
+  // Recommendation
+  const recommendation = generateRecommendation(
+    valuation,
+    valuationMin,
+    valuationMax,
+    ratios,
+    confidence,
+    industry
+  );
+  
   return {
     valuation: Math.round(valuation),
     valuationMin: Math.round(valuationMin),
@@ -245,6 +256,7 @@ export function calculateDetailedValuation(
     },
     confidence,
     explanation,
+    recommendation,
   };
 }
 
@@ -334,6 +346,55 @@ function generateExplanation(
   }
   
   return parts.join(". ");
+}
+
+/**
+ * Generates recommendation based on valuation and financial health
+ */
+function generateRecommendation(
+  valuation: number,
+  valuationMin: number,
+  valuationMax: number,
+  ratios: FinancialRatios,
+  confidence: number,
+  industry: string
+): string {
+  // Handle edge cases
+  if (valuation <= 0 || isNaN(valuation) || !isFinite(valuation)) {
+    return "Die Bewertung konnte aufgrund unzureichender oder inkonsistenter Finanzdaten nicht abgeschlossen werden. Bitte überprüfen Sie die eingegebenen Werte und stellen Sie sicher, dass alle Pflichtfelder korrekt ausgefüllt sind.";
+  }
+  
+  const parts: string[] = [];
+  
+  // Main valuation recommendation
+  parts.push(`Basierend auf der detaillierten Bilanzanalyse empfehlen wir einen Unternehmenswert von CHF ${Math.round(valuation).toLocaleString("de-CH")}.`);
+  
+  // Price range
+  parts.push(`Die empfohlene Verhandlungsspanne liegt zwischen CHF ${Math.round(valuationMin).toLocaleString("de-CH")} und CHF ${Math.round(valuationMax).toLocaleString("de-CH")}.`);
+  
+  // Financial health assessment
+  if (ratios.liquidityQuality === "excellent" && ratios.solvencyQuality === "excellent") {
+    parts.push("Das Unternehmen zeigt eine hervorragende Finanzstruktur mit ausgezeichneter Liquidität und Solvenz, was eine solide Basis für Verhandlungen bietet.");
+  } else if (ratios.liquidityQuality === "poor" || ratios.solvencyQuality === "poor") {
+    parts.push("Die Finanzstruktur weist Schwächen auf. Wir empfehlen, vor Verhandlungen Maßnahmen zur Verbesserung der Liquidität und/oder Eigenkapitalquote zu ergreifen.");
+  } else {
+    parts.push("Die Finanzstruktur ist solide und unterstützt die Bewertung.");
+  }
+  
+  // Confidence level
+  const confidencePercent = Math.round(confidence * 100);
+  if (confidencePercent >= 80) {
+    parts.push(`Unsere Vertrauensstufe für diese Bewertung ist hoch (${confidencePercent}%), basierend auf vollständigen Finanzdaten und konsistenten Kennzahlen.`);
+  } else if (confidencePercent >= 60) {
+    parts.push(`Unsere Vertrauensstufe für diese Bewertung ist mittel (${confidencePercent}%). Zusätzliche Finanzdaten könnten die Genauigkeit erhöhen.`);
+  } else {
+    parts.push(`Unsere Vertrauensstufe für diese Bewertung ist niedrig (${confidencePercent}%). Wir empfehlen, weitere Finanzdaten zu sammeln und die Bewertung zu überprüfen.`);
+  }
+  
+  // Industry-specific note
+  parts.push(`Als ${industry}-Unternehmen sollten Sie branchenspezifische Faktoren und Marktbedingungen in Ihre Verhandlungsstrategie einbeziehen.`);
+  
+  return parts.join(" ");
 }
 
 /**
