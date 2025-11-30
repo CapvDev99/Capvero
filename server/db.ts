@@ -106,7 +106,7 @@ export async function createValuation(data: InsertValuation) {
   if (!db) throw new Error("Database not available");
   
   const result = await db.insert(valuations).values(data);
-  return result;
+  return { id: Number((result as any).insertId) };
 }
 
 export async function getValuationById(id: number) {

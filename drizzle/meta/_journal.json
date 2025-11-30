@@ -15,6 +15,13 @@
       "when": 1764342990932,
       "tag": "0001_red_mockingbird",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1764507907032,
+      "tag": "0002_pale_taskmaster",
+      "breakpoints": true
     }
   ]
 }

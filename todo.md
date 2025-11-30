@@ -56,3 +56,19 @@
 
 ## Bugs & Issues
 (Keine bisher)
+
+
+## Phase 9: Workflow-Umbau (Neue Anforderung)
+- [x] Unified Input Form für 3-Jahres-Finanzdaten
+- [x] Multi-Method Calculator (alle 5 Methoden parallel)
+- [x] Gewichteter Durchschnitt-Algorithmus
+- [x] Preisempfehlungs-Logik
+- [x] Umfassender PDF-Report mit Argumentationen
+- [x] Ergebnis-UI mit allen 5 Methoden
+- [x] Testing der neuen Features
+
+## Phase 10: Deployment
+- [ ] GitHub Push zu CapveroZero Repository
+- [ ] Vercel Projekt erstellen und verbinden
+- [ ] Environment Variables in Vercel setzen
+- [ ] Domain capvero.ch konfigurieren

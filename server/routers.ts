@@ -209,6 +209,49 @@ export const appRouter = router({
       const { getAvailableIndustries } = await import("./lib/valuations/ebitda");
       return getAvailableIndustries();
     }),
+
+    // Comprehensive Valuation (All 5 Methods)
+    calculateComprehensive: protectedProcedure
+      .input(z.object({
+        companyName: z.string(),
+        industry: z.string(),
+        companySize: z.enum(["small", "medium", "large"]),
+        averages: z.object({
+          revenue: z.number(),
+          ebitda: z.number(),
+          profit: z.number(),
+        }),
+        latestFinancials: z.object({
+          assets: z.number(),
+          liabilities: z.number(),
+        }),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        const { calculateComprehensive } = await import("./lib/valuations/comprehensive");
+        const result = calculateComprehensive(input);
+        
+        // Save to database
+        const valuation = await createValuation({
+          userId: ctx.user.id,
+          companyName: input.companyName,
+          method: "COMPREHENSIVE",
+          inputData: JSON.stringify(input),
+          valuation: result.weightedAverage,
+          valuationMin: result.recommendedPrice.min,
+          valuationMax: result.recommendedPrice.max,
+          details: JSON.stringify({
+            methods: result.methods,
+            recommendation: result.recommendation,
+            keyInsights: result.keyInsights,
+            overallConfidence: result.overallConfidence,
+          }),
+        });
+        
+        return {
+          ...result,
+          valuationId: valuation.id,
+        };
+      }),
   }),
 
   // AI Forecast Router
@@ -324,6 +367,61 @@ export const appRouter = router({
     list: protectedProcedure.query(async ({ ctx }) => {
       return getReportsByUserId(ctx.user.id);
     }),
+
+    // Generate comprehensive report
+    generateComprehensive: protectedProcedure
+      .input(z.object({
+        valuationId: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { generateComprehensiveReport } = await import("./lib/pdf/comprehensiveReport");
+        
+        // Get valuation data
+        const valuation = await getValuationById(input.valuationId);
+        if (!valuation) {
+          throw new Error("Bewertung nicht gefunden");
+        }
+
+        if (valuation.method !== "COMPREHENSIVE") {
+          throw new Error("Diese Funktion ist nur für umfassende Bewertungen verfügbar");
+        }
+
+        const details = JSON.parse(valuation.details);
+
+        // Generate PDF
+        const { fileKey, fileUrl, fileName } = await generateComprehensiveReport(
+          {
+            valuationId: valuation.id,
+            companyName: valuation.companyName,
+            methods: details.methods,
+            weightedAverage: valuation.valuation,
+            recommendedPrice: {
+              min: valuation.valuationMin || valuation.valuation * 0.85,
+              target: valuation.valuation,
+              max: valuation.valuationMax || valuation.valuation * 1.15,
+            },
+            overallConfidence: details.overallConfidence,
+            recommendation: details.recommendation,
+            keyInsights: details.keyInsights,
+            createdAt: valuation.createdAt,
+          },
+          ctx.user.id
+        );
+
+        // Save report metadata to database
+        await createReport({
+          valuationId: valuation.id,
+          userId: ctx.user.id,
+          fileKey,
+          fileUrl,
+          fileName,
+        });
+
+        return {
+          fileUrl,
+          fileName,
+        };
+      }),
   }),
 });
 

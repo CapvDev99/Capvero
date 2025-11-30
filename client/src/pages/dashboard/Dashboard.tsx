@@ -72,7 +72,7 @@ export default function Dashboard() {
 
         {/* Quick Actions */}
         <div className="grid md:grid-cols-3 gap-6 mb-12">
-          <Link href="/dashboard/new-valuation">
+          <Link href="/dashboard/comprehensive-valuation">
             <Card className="cursor-pointer hover:border-primary transition-colors">
               <CardHeader>
                 <Calculator className="h-10 w-10 text-primary mb-2" />
@@ -132,8 +132,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-2xl font-bold">Letzte Bewertungen</h2>
             {valuations && valuations.length > 5 && (
-              <Link href="/dashboard/valuations">
-                <Button variant="ghost">
+              <Link href="/dashboard/comprehensive-valuation">              <Button variant="ghost">
                   Alle anzeigen
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
@@ -149,7 +148,7 @@ export default function Dashboard() {
                 <p className="text-muted-foreground mb-6">
                   Erstellen Sie Ihre erste Unternehmensbewertung
                 </p>
-                <Link href="/dashboard/new-valuation">
+                <Link href="/dashboard/comprehensive-valuation">
                   <Button>
                     <Plus className="mr-2 h-4 w-4" />
                     Erste Bewertung erstellen

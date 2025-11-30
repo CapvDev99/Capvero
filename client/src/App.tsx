@@ -10,6 +10,8 @@ import NewValuation from "./pages/dashboard/NewValuation";
 import EBITDAForm from "./pages/dashboard/valuations/EBITDAForm";
 import DCFForm from "./pages/dashboard/valuations/DCFForm";
 import ValuationResult from "./pages/dashboard/ValuationResult";
+import ComprehensiveValuation from "./pages/dashboard/ComprehensiveValuation";
+import ComprehensiveResult from "./pages/dashboard/ComprehensiveResult";
 
 function Router() {
   return (
@@ -19,6 +21,8 @@ function Router() {
       <Route path={"/dashboard/new-valuation"} component={NewValuation} />
       <Route path={"/dashboard/valuation/ebitda"} component={EBITDAForm} />
       <Route path={"/dashboard/valuation/dcf"} component={DCFForm} />
+      <Route path={"/dashboard/comprehensive-valuation"} component={ComprehensiveValuation} />
+      <Route path={"/dashboard/comprehensive-result"} component={ComprehensiveResult} />
       <Route path={"/dashboard/result/:method"} component={ValuationResult} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

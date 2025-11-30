@@ -54,7 +54,7 @@ export const valuations = mysqlTable("valuations", {
   userId: int("userId").notNull(),
   companyId: int("companyId"),
   companyName: varchar("companyName", { length: 255 }).notNull(),
-  method: mysqlEnum("method", ["EBITDA", "DCF", "MARKET", "SUBSTANCE", "PRACTITIONERS"]).notNull(),
+  method: mysqlEnum("method", ["EBITDA", "DCF", "MARKET", "SUBSTANCE", "PRACTITIONERS", "COMPREHENSIVE"]).notNull(),
   
   // Input Data (stored as JSON for flexibility)
   inputData: text("inputData").notNull(), // JSON string
