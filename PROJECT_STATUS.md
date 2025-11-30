@@ -1,30 +1,28 @@
-# Capvero - Project Status v4.0
+# Capvero - Project Status v4.1
 
-**Stand:** 30.11.2025 17:00 Uhr  
-**Produktionsreife:** 85%
+**Stand:** 30.11.2025 17:15 Uhr  
+**Produktionsreife:** 90%
 
 ---
 
-## 📈 Aktuelle Version: v4.0
+## 📈 Aktuelle Version: v4.1
 
 ### Was ist neu?
-- ✅ **Empfehlungs-Logik implementiert:** Detaillierte Bewertung generiert jetzt robuste Empfehlungen
-- ✅ **Template-Extractor:** Excel-Upload erkennt automatisch 3 Jahre aus standardisierter Vorlage
-- ✅ **Result-Pages vollständig:** Alle Bewertungstypen haben eigene Result-Pages
-- ✅ **Vitest-Tests:** 24 Tests bestanden, inkl. Edge Cases
-- ✅ **Error-Handling:** Alle undefined-Felder mit Fallback-Werten abgesichert
+- ✅ **DetailedValuationResult-Page vollständig:** Empfehlung wird angezeigt, Bilanzstruktur-Chart funktioniert
+- ✅ **Bewertungsgrundlage-Sektion:** Zeigt `explanation` statt nicht-existierender Methodenanalyse
+- ✅ **Chart-Daten gefixt:** Bilanzstruktur verwendet korrekte Felder (`totalEquity`, `totalLiabilities`)
+- ✅ **Methoden-Vergleichs-Chart entfernt:** Gibt es nur bei Comprehensive Valuation
 
 ### Behobene Bugs
-- Upload-Validierung akzeptiert jetzt Upload ODER manuelle Eingabe
-- Route-Mismatch behoben (Navigation zur Result-Page funktioniert)
-- Database-Insert gibt jetzt korrekte ID zurück
-- Result-Page crasht nicht mehr bei fehlenden Feldern
+- Empfehlung wurde nicht angezeigt (falsche Datenstruktur)
+- Bilanzstruktur-Chart zeigte keine Daten (falsche Feld-Namen)
+- TypeScript-Fehler durch nicht-existierende `methodsData`
 
 ---
 
 ## 🎯 Features-Übersicht
 
-### ✅ Implementiert (v1.0 - v4.0)
+### ✅ Implementiert (v1.0 - v4.1)
 - [x] 5 Bewertungsmethoden (EBITDA, DCF, Marktwert, Substanzwert, Praktiker)
 - [x] Detaillierte Bewertung mit vollständiger Bilanzanalyse
 - [x] Umfassende Bewertung (alle 5 Methoden kombiniert)
@@ -35,6 +33,8 @@
 - [x] Empfehlungs-Generierung mit Fallback-Logic
 - [x] Dashboard mit letzten Bewertungen
 - [x] User-Authentication (Manus OAuth)
+- [x] Bilanzstruktur-Charts (Aktiven/Passiven)
+- [x] Finanzkennzahlen-Dashboard (Liquidität, Solvenz, Asset-Qualität)
 
 ### 🚧 In Arbeit
 - [ ] PDF-Report-Generierung
@@ -56,12 +56,13 @@
 - Express 4 + tRPC 11
 - MySQL/TiDB (Drizzle ORM)
 - Vitest für Testing
+- Recharts für Charts
 
 ### Wichtige Komponenten
 ```
 server/lib/valuations/detailed/detailedValuation.ts  → Empfehlungs-Logik
 server/lib/extractors/templateExtractor.ts           → Excel-Extraktor
-client/src/pages/dashboard/DetailedValuationResult.tsx → Result-Page
+client/src/pages/dashboard/DetailedValuationResult.tsx → Result-Page (vollständig)
 Capvero_Vorlage.xlsx                                  → Upload-Template
 ```
 
@@ -78,13 +79,13 @@ Capvero_Vorlage.xlsx                                  → Upload-Template
 
 ## 🚀 Nächste Schritte
 
-1. **Excel-Vorlage in UI bereitstellen** (Download-Button)
-2. **PDF-Report-Generierung implementieren**
-3. **Comprehensive Valuation testen** (mit echten Daten)
+1. **User-Testing mit echten Daten** (Excel-Vorlage ausfüllen und hochladen)
+2. **Excel-Vorlage Download-Button** in UI bereitstellen
+3. **PDF-Report-Generierung** implementieren
 4. **GitHub Push & Vercel Deployment**
 
 ---
 
-**Version:** 4.0  
-**Letzte Änderung:** 30.11.2025 17:00 Uhr  
+**Version:** 4.1  
+**Letzte Änderung:** 30.11.2025 17:15 Uhr  
 **Checkpoint:** (wird nach Speicherung generiert)

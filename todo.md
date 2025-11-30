@@ -152,3 +152,10 @@
 - [x] Comprehensive Valuation Result-Page erstellen (bereits vorhanden)
 - [x] Einzelmethoden Result-Pages erstellen (EBITDA, DCF, Marktwert, Substanzwert, Praktiker) - bereits vorhanden
 - [x] Testing mit ausgefüllter Excel-Vorlage durchführen (Vitest-Tests bestanden)
+
+
+## DetailedValuationResult-Page Erweiterungen (30.11.2025 - 17:10)
+- [x] Empfehlung anzeigen (Backend gibt sie bereits zurück)
+- [x] "Detaillierte Methodenanalyse" umbenannt zu "Bewertungsgrundlage" (zeigt explanation)
+- [x] Bilanzstruktur-Chart erstellen (Aktiven vs Passiven)
+- [x] Bewertungsmethoden-Vergleichs-Chart entfernt (gibt es nur bei Comprehensive Valuation)

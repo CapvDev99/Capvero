@@ -96,22 +96,14 @@ export default function DetailedValuationResult() {
   const adjustments = details?.adjustments || [];
 
   // Prepare chart data
-  const methodsData = [
-    { name: "EBITDA", value: details?.methods?.ebitda?.value || 0 },
-    { name: "DCF", value: details?.methods?.dcf?.value || 0 },
-    { name: "Marktwert", value: details?.methods?.market?.value || 0 },
-    { name: "Substanzwert", value: details?.methods?.substance?.value || 0 },
-    { name: "Praktiker", value: details?.methods?.practitioners?.value || 0 },
-  ];
-
   const balanceStructureData = [
     { name: "Umlaufvermögen", value: metrics.currentAssets || 0 },
     { name: "Anlagevermögen", value: metrics.fixedAssets || 0 },
   ];
 
   const capitalStructureData = [
-    { name: "Eigenkapital", value: metrics.equity || 0 },
-    { name: "Fremdkapital", value: metrics.totalDebt || 0 },
+    { name: "Eigenkapital", value: metrics.totalEquity || 0 },
+    { name: "Fremdkapital", value: metrics.totalLiabilities || 0 },
   ];
 
   return (
@@ -189,7 +181,7 @@ export default function DetailedValuationResult() {
 
               <div className="space-y-2">
                 <h4 className="font-semibold">Empfehlung:</h4>
-                <p className="text-muted-foreground">{details?.recommendation?.reasoning || 'Keine Empfehlung verfügbar'}</p>
+                <p className="text-muted-foreground">{details?.recommendation || 'Keine Empfehlung verfügbar'}</p>
               </div>
             </CardContent>
           </Card>
@@ -332,28 +324,7 @@ export default function DetailedValuationResult() {
           </div>
 
           {/* Charts Section */}
-          <div className="grid md:grid-cols-2 gap-6 mb-8">
-            {/* Methods Comparison */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Bewertungsmethoden im Vergleich</CardTitle>
-                <CardDescription>Unternehmenswert nach verschiedenen Methoden</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={300}>
-                  <BarChart data={methodsData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip
-                      formatter={(value: number) => `CHF ${value.toLocaleString("de-CH")}`}
-                    />
-                    <Bar dataKey="value" fill={COLORS.primary} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-
+          <div className="mb-8">
             {/* Balance Structure */}
             <Card>
               <CardHeader>
@@ -450,27 +421,18 @@ export default function DetailedValuationResult() {
             </Card>
           )}
 
-          {/* Methods Details */}
+          {/* Valuation Basis */}
           <Card>
             <CardHeader>
-              <CardTitle>Detaillierte Methodenanalyse</CardTitle>
-              <CardDescription>Bewertung und Argumentation für jede Methode</CardDescription>
+              <CardTitle>Bewertungsgrundlage</CardTitle>
+              <CardDescription>Wie wurde der Unternehmenswert berechnet?</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              {details?.methods && Object.entries(details.methods).map(([key, method]: [string, any]) => (
-                <div key={key} className="border-l-4 border-primary pl-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-semibold text-lg">{method.name}</h4>
-                    <div className="text-right">
-                      <p className="text-2xl font-bold text-primary">
-                        CHF {method.value.toLocaleString("de-CH")}
-                      </p>
-                      <p className="text-sm text-muted-foreground">Gewichtung: {(method.weight * 100)}%</p>
-                    </div>
-                  </div>
-                  <p className="text-muted-foreground">{method.reasoning}</p>
-                </div>
-              ))}
+            <CardContent>
+              <div className="prose prose-sm max-w-none">
+                <p className="text-muted-foreground whitespace-pre-line">
+                  {details?.explanation || 'Die Bewertung basiert auf einer umfassenden Analyse der Bilanz- und Finanzkennzahlen des Unternehmens.'}
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
