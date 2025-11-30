@@ -27,7 +27,11 @@ interface ExtractedData {
   currentYearProfit: number;
 }
 
-export function FileUploadSection() {
+interface FileUploadSectionProps {
+  onDataExtracted?: (balanceSheet: ExtractedData, incomeStatement: any) => void;
+}
+
+export function FileUploadSection({ onDataExtracted }: FileUploadSectionProps) {
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [extractedData, setExtractedData] = useState<ExtractedData | null>(null);
@@ -37,6 +41,10 @@ export function FileUploadSection() {
     onSuccess: (data) => {
       setExtractedData(data.balanceSheet);
       toast.success("Bilanz und Erfolgsrechnung erfolgreich extrahiert!");
+      // Callback to parent component
+      if (onDataExtracted) {
+        onDataExtracted(data.balanceSheet, data.incomeStatement);
+      }
     },
     onError: (error) => {
       toast.error(`Fehler beim Extrahieren: ${error.message}`);

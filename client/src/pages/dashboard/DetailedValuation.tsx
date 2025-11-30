@@ -43,6 +43,7 @@ export default function DetailedValuation() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("manual");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+  const [hasUploadedData, setHasUploadedData] = useState(false);
   
   // Company Info
   const [companyName, setCompanyName] = useState("");
@@ -140,19 +141,40 @@ export default function DetailedValuation() {
     },
   });
 
+  const handleDataExtracted = (balanceSheet: any, incomeStatement: any) => {
+    // Update balance sheets with uploaded data
+    const updatedBalanceSheets = [...balanceSheets];
+    updatedBalanceSheets[currentYearIndex] = {
+      ...updatedBalanceSheets[currentYearIndex],
+      ...balanceSheet,
+    };
+    setBalanceSheets(updatedBalanceSheets);
+    
+    // Update income statements with uploaded data
+    const updatedIncomeStatements = [...incomeStatements];
+    updatedIncomeStatements[currentYearIndex] = {
+      ...updatedIncomeStatements[currentYearIndex],
+      ...incomeStatement,
+    };
+    setIncomeStatements(updatedIncomeStatements);
+    
+    setHasUploadedData(true);
+    toast.success("Daten erfolgreich übernommen! Sie können jetzt die Bewertung berechnen.");
+  };
+
   const handleSubmit = () => {
     if (!companyName || !industry || !companySize) {
       toast.error("Bitte füllen Sie alle Pflichtfelder aus");
       return;
     }
 
-    // Validate balance sheets
+    // Validate balance sheets (check uploaded data OR manual input)
     const currentBS = balanceSheets[currentYearIndex];
     const totalAssets = calculateTotalAssets(currentBS);
     const totalLiabilitiesAndEquity = calculateTotalLiabilitiesAndEquity(currentBS);
 
-    if (totalAssets === 0 || totalLiabilitiesAndEquity === 0) {
-      toast.error("Bitte geben Sie mindestens einige Bilanzpositionen ein");
+    if (!hasUploadedData && (totalAssets === 0 || totalLiabilitiesAndEquity === 0)) {
+      toast.error("Bitte geben Sie mindestens einige Bilanzpositionen ein oder laden Sie eine Datei hoch");
       return;
     }
 
@@ -539,7 +561,7 @@ export default function DetailedValuation() {
                 </TabsContent>
 
                 <TabsContent value="upload" className="space-y-4">
-                  <FileUploadSection />
+                  <FileUploadSection onDataExtracted={handleDataExtracted} />
 
                   <div className="bg-muted/50 p-4 rounded-lg">
                     <h4 className="font-medium mb-2">Unterstützte Formate:</h4>

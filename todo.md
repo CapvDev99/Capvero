@@ -123,5 +123,6 @@
 - [x] IncomeStatementSection in DetailedValuation UI einbinden
 - [x] PDF/Excel-Extraktor um Erfolgsrechnung-Parsing erweitern
 - [x] Bewertungslogik: Verwende echte EBITDA/Revenue statt Schätzungen (bereits in calculateDetailed implementiert)
-- [ ] Upload-Validierung fixen (prüfe uploadedData statt nur manuelle Eingabe)
+- [x] Upload-Validierung fixen (prüfe uploadedData statt nur manuelle Eingabe)
+- [x] Upload-Validierung gefixt (v2.9)
 - [ ] Testing mit Bexio Bilanz + Erfolgsrechnung
