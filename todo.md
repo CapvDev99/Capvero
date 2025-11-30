@@ -107,3 +107,8 @@
 - [ ] GitHub Push zu CapveroZero via gh CLI
 - [ ] Vercel Deployment via MCP Connector
 - [ ] Domain-Konfiguration für capvero.ch
+
+
+## Bugs & Issues (Aktuell)
+- [x] PDF-Extraktion schlägt fehl: "Failed to extract text from PDF" - pdf-parse library Problem (GEFIXT: Verwende PDFParse class korrekt)
+- [x] Frontend-Integration: DetailedValuation Submit-Button noch nicht mit calculateDetailed verbunden (GEFIXT: Mutation implementiert)

@@ -1,8 +1,8 @@
 # Capvero - Projekt Status & Continuity Dokumentation
 
 **Datum:** 30. November 2025  
-**Version:** v2.4 - Detaillierte Bewertung komplett  
-**Checkpoint:** File-Upload, Detaillierte Result-Page und Backend-Integration fertig
+**Version:** v2.5 - Bug-Fixes und Frontend-Integration komplett  
+**Checkpoint:** PDF-Extraktion gefixt, Frontend-Integration vervollständigt, bereit für Deployment
 
 ---
 

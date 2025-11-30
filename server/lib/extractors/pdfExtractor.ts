@@ -1,12 +1,13 @@
-import * as pdfParse from "pdf-parse";
+import { PDFParse } from "pdf-parse";
 
 /**
  * Extracts text from PDF buffer using pdf-parse
  */
 export async function extractTextFromPDF(buffer: Buffer): Promise<string> {
   try {
-    const data = await (pdfParse as any).default(buffer);
-    return data.text;
+    const pdfParse = new PDFParse({ data: buffer });
+    const textResult = await pdfParse.getText();
+    return textResult.text;
   } catch (error) {
     console.error("[PDF Extractor] Error extracting text:", error);
     throw new Error("Failed to extract text from PDF");

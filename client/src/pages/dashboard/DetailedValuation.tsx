@@ -110,6 +110,16 @@ export default function DetailedValuation() {
     }
   };
 
+  const calculateDetailedMutation = trpc.valuations.calculateDetailed.useMutation({
+    onSuccess: (data) => {
+      toast.success("Bewertung erfolgreich berechnet!");
+      setLocation(`/dashboard/detailed-valuation-result/${data.valuationId}`);
+    },
+    onError: (error) => {
+      toast.error(`Fehler bei der Bewertung: ${error.message}`);
+    },
+  });
+
   const handleSubmit = () => {
     if (!companyName || !industry || !companySize) {
       toast.error("Bitte füllen Sie alle Pflichtfelder aus");
@@ -126,8 +136,13 @@ export default function DetailedValuation() {
       return;
     }
 
-    toast.success("Detaillierte Bewertung wird berechnet...");
-    // TODO: Call backend API
+    // Call backend API
+    calculateDetailedMutation.mutate({
+      companyName,
+      industry,
+      companySize,
+      balanceSheets,
+    });
   };
 
   const currentBS = balanceSheets[currentYearIndex];
@@ -520,7 +535,12 @@ export default function DetailedValuation() {
                 <Link href="/dashboard/valuation-mode">
                   <Button variant="outline">Abbrechen</Button>
                 </Link>
-                <Button onClick={handleSubmit} size="lg">
+                <Button 
+                  onClick={handleSubmit} 
+                  size="lg"
+                  disabled={calculateDetailedMutation.isPending}
+                >
+                  {calculateDetailedMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Bewertung berechnen
                 </Button>
               </div>
