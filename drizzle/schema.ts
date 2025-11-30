@@ -55,6 +55,7 @@ export const valuations = mysqlTable("valuations", {
   companyId: int("companyId"),
   companyName: varchar("companyName", { length: 255 }).notNull(),
   method: mysqlEnum("method", ["EBITDA", "DCF", "MARKET", "SUBSTANCE", "PRACTITIONERS", "COMPREHENSIVE"]).notNull(),
+  mode: mysqlEnum("mode", ["QUICK", "DETAILED"]).default("QUICK").notNull(), // Quick or Detailed valuation
   
   // Input Data (stored as JSON for flexibility)
   inputData: text("inputData").notNull(), // JSON string
@@ -115,3 +116,54 @@ export const reports = mysqlTable("reports", {
 
 export type Report = typeof reports.$inferSelect;
 export type InsertReport = typeof reports.$inferInsert;
+
+/**
+ * Detailed Balance Sheet (Detaillierte Bilanz)
+ * Stores complete balance sheet data for detailed valuations
+ */
+export const detailedBalances = mysqlTable("detailed_balances", {
+  id: int("id").autoincrement().primaryKey(),
+  valuationId: int("valuationId").notNull(),
+  userId: int("userId").notNull(),
+  year: int("year").notNull(), // e.g., 2023
+  
+  // AKTIVEN - Umlaufvermögen (Current Assets)
+  cash: int("cash").default(0).notNull(), // Flüssige Mittel
+  accountsReceivable: int("accountsReceivable").default(0).notNull(), // Forderungen
+  inventory: int("inventory").default(0).notNull(), // Vorräte
+  prepaidExpenses: int("prepaidExpenses").default(0).notNull(), // Aktive Rechnungsabgrenzungen
+  otherCurrentAssets: int("otherCurrentAssets").default(0).notNull(), // Übrige kurzfristige Aktiven
+  
+  // AKTIVEN - Anlagevermögen (Fixed Assets)
+  financialInvestments: int("financialInvestments").default(0).notNull(), // Finanzanlagen
+  tangibleAssets: int("tangibleAssets").default(0).notNull(), // Sachanlagen
+  intangibleAssets: int("intangibleAssets").default(0).notNull(), // Immaterielle Anlagen
+  
+  totalAssets: int("totalAssets").notNull(),
+  
+  // PASSIVEN - Kurzfristiges Fremdkapital (Current Liabilities)
+  accountsPayable: int("accountsPayable").default(0).notNull(), // Verbindlichkeiten L+L
+  shortTermDebt: int("shortTermDebt").default(0).notNull(), // Kurzfristige Verbindlichkeiten
+  accruedExpenses: int("accruedExpenses").default(0).notNull(), // Passive Rechnungsabgrenzungen
+  socialSecurityPayables: int("socialSecurityPayables").default(0).notNull(), // Sozialversicherungen
+  otherCurrentLiabilities: int("otherCurrentLiabilities").default(0).notNull(),
+  
+  // PASSIVEN - Langfristiges Fremdkapital (Long-term Liabilities)
+  longTermDebt: int("longTermDebt").default(0).notNull(),
+  provisions: int("provisions").default(0).notNull(), // Rückstellungen
+  
+  // PASSIVEN - Eigenkapital (Equity)
+  shareCapital: int("shareCapital").default(0).notNull(), // Kapital
+  retainedEarnings: int("retainedEarnings").default(0).notNull(), // Reserven/Gewinnvortrag
+  currentYearProfit: int("currentYearProfit").default(0).notNull(), // Jahresgewinn/-verlust
+  
+  totalLiabilitiesAndEquity: int("totalLiabilitiesAndEquity").notNull(),
+  
+  // Metadata
+  source: varchar("source", { length: 50 }).default("manual").notNull(), // manual, pdf, csv, excel, api
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type DetailedBalance = typeof detailedBalances.$inferSelect;
+export type InsertDetailedBalance = typeof detailedBalances.$inferInsert;

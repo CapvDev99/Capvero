@@ -1,0 +1,32 @@
+CREATE TABLE `detailed_balances` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`valuationId` int NOT NULL,
+	`userId` int NOT NULL,
+	`year` int NOT NULL,
+	`cash` int NOT NULL DEFAULT 0,
+	`accountsReceivable` int NOT NULL DEFAULT 0,
+	`inventory` int NOT NULL DEFAULT 0,
+	`prepaidExpenses` int NOT NULL DEFAULT 0,
+	`otherCurrentAssets` int NOT NULL DEFAULT 0,
+	`financialInvestments` int NOT NULL DEFAULT 0,
+	`tangibleAssets` int NOT NULL DEFAULT 0,
+	`intangibleAssets` int NOT NULL DEFAULT 0,
+	`totalAssets` int NOT NULL,
+	`accountsPayable` int NOT NULL DEFAULT 0,
+	`shortTermDebt` int NOT NULL DEFAULT 0,
+	`accruedExpenses` int NOT NULL DEFAULT 0,
+	`socialSecurityPayables` int NOT NULL DEFAULT 0,
+	`otherCurrentLiabilities` int NOT NULL DEFAULT 0,
+	`longTermDebt` int NOT NULL DEFAULT 0,
+	`provisions` int NOT NULL DEFAULT 0,
+	`shareCapital` int NOT NULL DEFAULT 0,
+	`retainedEarnings` int NOT NULL DEFAULT 0,
+	`currentYearProfit` int NOT NULL DEFAULT 0,
+	`totalLiabilitiesAndEquity` int NOT NULL,
+	`source` varchar(50) NOT NULL DEFAULT 'manual',
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `detailed_balances_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+ALTER TABLE `valuations` ADD `mode` enum('QUICK','DETAILED') DEFAULT 'QUICK' NOT NULL;

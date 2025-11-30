@@ -22,6 +22,13 @@
       "when": 1764507907032,
       "tag": "0002_pale_taskmaster",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1764509133907,
+      "tag": "0003_organic_purple_man",
+      "breakpoints": true
     }
   ]
 }

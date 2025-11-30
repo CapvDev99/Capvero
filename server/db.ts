@@ -10,7 +10,9 @@ import {
   forecasts,
   InsertForecast,
   reports,
-  InsertReport
+  InsertReport,
+  detailedBalances,
+  InsertDetailedBalance
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -171,4 +173,28 @@ export async function getReportsByUserId(userId: number) {
   if (!db) return [];
   
   return db.select().from(reports).where(eq(reports.userId, userId)).orderBy(reports.createdAt);
+}
+
+// Detailed Balance queries
+export async function createDetailedBalance(data: InsertDetailedBalance) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(detailedBalances).values(data);
+  return { id: Number((result as any).insertId) };
+}
+
+export async function getDetailedBalancesByValuationId(valuationId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return db.select().from(detailedBalances).where(eq(detailedBalances.valuationId, valuationId)).orderBy(detailedBalances.year);
+}
+
+export async function getDetailedBalanceById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  
+  const result = await db.select().from(detailedBalances).where(eq(detailedBalances.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
 }

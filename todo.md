@@ -72,3 +72,16 @@
 - [ ] Vercel Projekt erstellen und verbinden
 - [ ] Environment Variables in Vercel setzen
 - [ ] Domain capvero.ch konfigurieren
+
+
+## Phase 11: Bilanz-Integration & Bewertungsmodi (Neue Anforderung)
+- [x] Zwei Bewertungsmodi: "Schnelle Bewertung" (aktuell) vs. "Detaillierte Bewertung" (neu)
+- [x] Vollständiges Bilanz-Datenmodell (Aktiva, Passiva, alle Positionen)
+- [x] Detailliertes Eingabeformular mit allen Bilanzpositionen
+- [ ] PDF-Upload für Bexio Bilanzen mit OCR-Extraktion
+- [ ] Automatisches Mapping von Bexio-Konten
+- [ ] Erweiterte Bewertungslogik mit vollständiger Bilanz
+- [ ] Tab-basierte UI: "Manuell" vs. "PDF hochladen"
+- [ ] Validierung und Fehlerbehandlung für Uploads
+- [ ] Testing der neuen Features
+- [ ] Vorbereitung für spätere Bexio API-Integration
