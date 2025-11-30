@@ -167,3 +167,36 @@ export const detailedBalances = mysqlTable("detailed_balances", {
 
 export type DetailedBalance = typeof detailedBalances.$inferSelect;
 export type InsertDetailedBalance = typeof detailedBalances.$inferInsert;
+
+/**
+ * Income Statement (Erfolgsrechnung) table
+ * Stores profit & loss statement data for detailed valuations
+ */
+export const incomeStatements = mysqlTable("income_statements", {
+  id: int("id").autoincrement().primaryKey(),
+  valuationId: int("valuationId").notNull(),
+  userId: int("userId").notNull(),
+  year: int("year").notNull(),
+  
+  // Revenue & Expenses
+  revenue: int("revenue").notNull().default(0), // Umsatz
+  costOfGoodsSold: int("costOfGoodsSold").notNull().default(0), // Materialaufwand
+  personnelExpenses: int("personnelExpenses").notNull().default(0), // Personalaufwand
+  operatingExpenses: int("operatingExpenses").notNull().default(0), // Betriebsaufwand
+  
+  // Calculated fields
+  ebitda: int("ebitda").notNull().default(0), // EBITDA
+  depreciation: int("depreciation").notNull().default(0), // Abschreibungen
+  ebit: int("ebit").notNull().default(0), // EBIT (EBITDA - Depreciation)
+  interestExpense: int("interestExpense").notNull().default(0), // Zinsaufwand
+  taxExpense: int("taxExpense").notNull().default(0), // Steueraufwand
+  netProfit: int("netProfit").notNull().default(0), // Jahresgewinn/-verlust
+  
+  // Metadata
+  source: mysqlEnum("source", ["manual", "pdf", "csv", "excel", "api"]).notNull().default("manual"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type IncomeStatement = typeof incomeStatements.$inferSelect;
+export type InsertIncomeStatement = typeof incomeStatements.$inferInsert;

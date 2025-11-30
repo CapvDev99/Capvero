@@ -1,0 +1,20 @@
+CREATE TABLE `income_statements` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`valuationId` int NOT NULL,
+	`userId` int NOT NULL,
+	`year` int NOT NULL,
+	`revenue` int NOT NULL DEFAULT 0,
+	`costOfGoodsSold` int NOT NULL DEFAULT 0,
+	`personnelExpenses` int NOT NULL DEFAULT 0,
+	`operatingExpenses` int NOT NULL DEFAULT 0,
+	`ebitda` int NOT NULL DEFAULT 0,
+	`depreciation` int NOT NULL DEFAULT 0,
+	`ebit` int NOT NULL DEFAULT 0,
+	`interestExpense` int NOT NULL DEFAULT 0,
+	`taxExpense` int NOT NULL DEFAULT 0,
+	`netProfit` int NOT NULL DEFAULT 0,
+	`source` enum('manual','pdf','csv','excel','api') NOT NULL DEFAULT 'manual',
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`updatedAt` timestamp NOT NULL DEFAULT (now()) ON UPDATE CURRENT_TIMESTAMP,
+	CONSTRAINT `income_statements_id` PRIMARY KEY(`id`)
+);

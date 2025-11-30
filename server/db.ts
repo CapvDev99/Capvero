@@ -1,19 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { 
-  InsertUser, 
-  users,
-  companies,
-  InsertCompany,
-  valuations,
-  InsertValuation,
-  forecasts,
-  InsertForecast,
-  reports,
-  InsertReport,
-  detailedBalances,
-  InsertDetailedBalance
-} from "../drizzle/schema";
+import { InsertUser, users, companies, InsertCompany, valuations, InsertValuation, forecasts, InsertForecast, reports, InsertReport, detailedBalances, InsertDetailedBalance, incomeStatements, InsertIncomeStatement } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -197,4 +184,29 @@ export async function getDetailedBalanceById(id: number) {
   
   const result = await db.select().from(detailedBalances).where(eq(detailedBalances.id, id)).limit(1);
   return result.length > 0 ? result[0] : undefined;
+}
+
+
+// ===== Income Statement Helpers =====
+
+export async function createIncomeStatement(data: InsertIncomeStatement): Promise<number> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(incomeStatements).values(data);
+  return Number(result[0].insertId);
+}
+
+export async function getIncomeStatementsByValuationId(valuationId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(incomeStatements).where(eq(incomeStatements.valuationId, valuationId));
+}
+
+export async function getIncomeStatementsByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(incomeStatements).where(eq(incomeStatements.userId, userId));
 }

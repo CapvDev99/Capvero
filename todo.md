@@ -112,3 +112,13 @@
 ## Bugs & Issues (Aktuell)
 - [x] PDF-Extraktion schlägt fehl: "Failed to extract text from PDF" - pdf-parse library Problem (GEFIXT: Verwende PDFParse class korrekt)
 - [x] Frontend-Integration: DetailedValuation Submit-Button noch nicht mit calculateDetailed verbunden (GEFIXT: Mutation implementiert)
+
+
+## Phase 13: Erfolgsrechnung-Integration (Aktuelle Phase)
+- [x] Datenbank-Schema um Erfolgsrechnung erweitern (income_statements Tabelle)
+- [x] Erfolgsrechnung-Felder: Umsatz, Materialaufwand, Personalaufwand, Betriebsaufwand, EBITDA, Abschreibungen, Zinsaufwand, Jahresgewinn
+- [ ] Frontend: Erfolgsrechnung-Tab zum DetailedValuation-Formular hinzufügen
+- [ ] PDF/Excel-Extraktor um Erfolgsrechnung-Parsing erweitern
+- [ ] Bewertungslogik: Verwende echte EBITDA/Revenue statt Schätzungen
+- [ ] Upload-Validierung fixen (prüfe uploadedData statt nur manuelle Eingabe)
+- [ ] Testing mit Bexio Bilanz + Erfolgsrechnung

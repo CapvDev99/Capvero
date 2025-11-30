@@ -1,8 +1,8 @@
 # Capvero - Projekt Status & Continuity Dokumentation
 
 **Datum:** 30. November 2025  
-**Version:** v2.5 - Bug-Fixes und Frontend-Integration komplett  
-**Checkpoint:** PDF-Extraktion gefixt, Frontend-Integration vervollständigt, bereit für Deployment
+**Version:** v2.6 - Erfolgsrechnung-Integration (Datenbank)  
+**Checkpoint:** income_statements Tabelle erstellt mit 17 Feldern (Revenue, EBITDA, Net Profit, etc.), DB-Helper implementiert, bereit für Frontend-Integration
 
 ---
 
