@@ -78,10 +78,16 @@
 - [x] Zwei Bewertungsmodi: "Schnelle Bewertung" (aktuell) vs. "Detaillierte Bewertung" (neu)
 - [x] Vollständiges Bilanz-Datenmodell (Aktiva, Passiva, alle Positionen)
 - [x] Detailliertes Eingabeformular mit allen Bilanzpositionen
-- [ ] PDF-Upload für Bexio Bilanzen mit OCR-Extraktion
-- [ ] Automatisches Mapping von Bexio-Konten
-- [ ] Erweiterte Bewertungslogik mit vollständiger Bilanz
-- [ ] Tab-basierte UI: "Manuell" vs. "PDF hochladen"
+- [x] Tab-basierte UI: "Manuell" vs. "PDF hochladen"
+- [x] PDF-Extraktion mit OCR für Bexio Bilanzen
+- [x] Excel/CSV-Parsing und Daten-Import
+- [x] Automatisches Mapping von Bexio-Konten zu Capvero-Feldern
+- [x] Backend-Integration für File-Upload und Extraktion
+- [x] Erweiterte Bewertungslogik mit vollständiger Bilanz
+- [x] Liquiditätsanalyse (Current Ratio, Quick Ratio)
+- [x] Verschuldungsgrad (Debt-to-Equity)
+- [x] Working Capital Assessment
+- [ ] Frontend-Integration für detaillierte Bewertung
 - [ ] Validierung und Fehlerbehandlung für Uploads
 - [ ] Testing der neuen Features
 - [ ] Vorbereitung für spätere Bexio API-Integration

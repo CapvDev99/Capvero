@@ -1,8 +1,8 @@
 # Capvero - Projekt Status & Continuity Dokumentation
 
 **Datum:** 30. November 2025  
-**Version:** v2.1 - Bilanz-Integration Phase 1  
-**Checkpoint:** Detailliertes Eingabeformular implementiert
+**Version:** v2.2 - Bilanz-Integration Phase 2  
+**Checkpoint:** PDF/Excel/CSV-Extraktion und erweiterte Bewertungslogik implementiert
 
 ---
 
@@ -91,19 +91,36 @@
    - Tab-basierte UI: "Manuelle Eingabe" vs. "Datei hochladen"
    - Upload-Bereich für PDF/Excel/CSV
 
-#### Noch zu implementieren:
-1. **PDF/Excel/CSV-Extraktion**
-   - OCR für Bexio PDF-Bilanzen
-   - Excel/CSV Parsing
-   - Automatisches Mapping von Bexio-Konten zu Capvero-Feldern
-   - Validierung und Fehlerbehandlung
+4. **PDF/Excel/CSV-Extraktion (NEU)**
+   - PDF-Extraktor mit Bexio-Pattern-Matching
+   - Excel/CSV-Parser mit automatischem Konto-Mapping
+   - Backend tRPC API: `fileExtraction.extractFromFile`
+   - Unterstützte Formate: PDF, Excel (.xlsx, .xls), CSV
+   - Automatisches Mapping nach Schweizer Kontenrahmen (1000-2999)
 
-2. **Erweiterte Bewertungslogik**
-   - Integration der vollständigen Bilanz in Bewertungsmethoden
-   - Liquiditätsanalyse (Current Ratio, Quick Ratio)
-   - Verschuldungsgrad (Debt-to-Equity)
-   - Working Capital Analyse
-   - Asset Quality Assessment
+5. **Erweiterte Bewertungslogik (NEU)**
+   - Vollständige Bilanz-Integration in Bewertungsmethoden
+   - Finanzielle Kennzahlen:
+     * Liquidität: Current Ratio, Quick Ratio, Cash Ratio
+     * Verschuldung: Debt-to-Equity, Eigenkapitalquote, Debt Ratio
+     * Working Capital Analyse
+   - Qualitätsbewertungen (excellent/good/fair/poor):
+     * Asset Quality
+     * Liquidity Quality
+     * Solvency Quality
+   - Intelligente Bewertungsanpassungen:
+     * +10% für hervorragende Liquidität
+     * +10% für hervorragende Solvenz
+     * +5% für gute Asset-Qualität
+     * Automatische Abschläge bei Schwächen
+   - Schweizer Standards-konform
+
+#### Noch zu implementieren:
+1. **Frontend-Integration**
+   - File-Upload UI mit Drag & Drop
+   - Extraktion-Progress-Anzeige
+   - Detaillierte Bewertungsergebnis-Seite mit Kennzahlen
+   - Charts für Finanzielle Ratios
 
 3. **Backend-Integration**
    - tRPC Router für detaillierte Bewertungen
@@ -146,7 +163,12 @@
 │   │   │   ├── substance.ts
 │   │   │   ├── practitioners.ts
 │   │   │   ├── comprehensive.ts # Multi-Method Calculator
+│   │   │   ├── detailed/        # NEU: Detaillierte Bewertung
+│   │   │   │   └── detailedValuation.ts
 │   │   │   └── index.ts
+│   │   ├── extractors/          # NEU: File-Extraktion
+│   │   │   ├── pdfExtractor.ts  # PDF-Extraktion mit Bexio-Parsing
+│   │   │   └── excelCsvExtractor.ts  # Excel/CSV-Extraktion
 │   │   ├── ai/
 │   │   │   └── forecast.ts      # AI Prognose Generator
 │   │   └── pdf/
@@ -230,10 +252,13 @@
 - `generateComprehensive`: Umfassender PDF-Report
 - `list`: User's Reports
 
+### `fileExtraction` (NEU)
+- `extractFromFile`: PDF/Excel/CSV-Extraktion mit Bexio-Mapping
+
 ### Noch zu implementieren:
 - `valuations.calculateDetailed`: Detaillierte Bewertung mit vollständiger Bilanz
 - `detailedBalances.create`: Bilanz-Daten speichern
-- `detailedBalances.extractFromFile`: PDF/Excel/CSV-Extraktion
+- `detailedBalances.getByValuationId`: Bilanz-Daten laden
 
 ---
 
@@ -317,7 +342,7 @@ cd /home/ubuntu/capvero && pnpm test
 3. **Backend-Integration**
    - tRPC Router für `valuations.calculateDetailed`
    - DetailedBalance CRUD-Operationen
-   - Erweiterte PDF-Report-Generierung
+   - Erweiterte PDF-Report-Generierung mit Kennzahlen
 
 4. **Testing**
    - Vitest Tests für neue Features

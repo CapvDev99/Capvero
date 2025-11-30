@@ -3,6 +3,8 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
+import { extractTextFromPDF, parseBexioBalanceSheet } from "./lib/extractors/pdfExtractor";
+import { extractFromExcel, extractFromCSV, mapBexioAccountsToCapvero } from "./lib/extractors/excelCsvExtractor";
 import { 
   createValuation, 
   getUserValuations, 
@@ -421,6 +423,50 @@ export const appRouter = router({
           fileUrl,
           fileName,
         };
+      }),
+  }),
+
+  // File Upload and Extraction
+  fileExtraction: router({
+    extractFromFile: protectedProcedure
+      .input(z.object({
+        fileData: z.string(), // base64 encoded file
+        fileType: z.enum(["pdf", "excel", "csv"]),
+        fileName: z.string(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        try {
+          // Decode base64
+          const buffer = Buffer.from(input.fileData, "base64");
+
+          let extractedData;
+
+          if (input.fileType === "pdf") {
+            // Extract text from PDF
+            const text = await extractTextFromPDF(buffer);
+            // Parse Bexio balance sheet
+            extractedData = parseBexioBalanceSheet(text);
+          } else if (input.fileType === "excel") {
+            // Extract from Excel
+            const rows = extractFromExcel(buffer);
+            extractedData = mapBexioAccountsToCapvero(rows);
+          } else if (input.fileType === "csv") {
+            // Extract from CSV
+            const csvString = buffer.toString("utf-8");
+            const rows = extractFromCSV(csvString);
+            extractedData = mapBexioAccountsToCapvero(rows);
+          } else {
+            throw new Error("Unsupported file type");
+          }
+
+          return {
+            success: true,
+            data: extractedData,
+          };
+        } catch (error: any) {
+          console.error("[File Extraction] Error:", error);
+          throw new Error(`Fehler beim Extrahieren der Datei: ${error.message}`);
+        }
       }),
   }),
 });
