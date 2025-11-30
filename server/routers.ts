@@ -449,6 +449,90 @@ export const appRouter = router({
           marketTrends: JSON.parse(forecast.marketTrends),
         };
       }),
+
+    // Generate 3-year forecast with AI insights
+    generateWithInsights: protectedProcedure
+      .input(z.object({ valuationId: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const { generateForecast } = await import("./lib/forecast/forecastEngine");
+        const { generateAIInsights } = await import("./lib/forecast/aiInsights");
+        
+        // Get valuation data
+        const valuation = await getValuationById(input.valuationId);
+        if (!valuation) {
+          throw new Error("Bewertung nicht gefunden");
+        }
+
+        // Get historical data (balance sheets and income statements)
+        const balances = await getDetailedBalancesByValuationId(input.valuationId);
+        const incomeStatements = await getIncomeStatementsByValuationId(input.valuationId);
+
+        if (!balances || balances.length === 0 || !incomeStatements || incomeStatements.length === 0) {
+          throw new Error("Keine historischen Daten gefunden. Bitte erstellen Sie zuerst eine detaillierte Bewertung.");
+        }
+
+        // Prepare historical data
+        const historicalData = balances.map((balance, index) => {
+          const income = incomeStatements[index];
+          
+          // Calculate totalEquity from components
+          const totalEquity = balance.shareCapital + balance.retainedEarnings + balance.currentYearProfit;
+          
+          // Calculate totalLiabilities from components
+          const currentLiabilities = balance.accountsPayable + balance.shortTermDebt + 
+            balance.accruedExpenses + balance.socialSecurityPayables + balance.otherCurrentLiabilities;
+          const longTermLiabilities = balance.longTermDebt + balance.provisions;
+          const totalLiabilities = currentLiabilities + longTermLiabilities;
+          
+          return {
+            year: balance.year,
+            revenue: income?.revenue || 0,
+            ebitda: income?.ebitda || 0,
+            totalAssets: balance.totalAssets,
+            totalEquity,
+            totalLiabilities,
+          };
+        });
+
+        // Generate forecast
+        const forecastResult = generateForecast(historicalData);
+
+        // Prepare company data for AI analysis
+        const latestData = historicalData[historicalData.length - 1];
+        const details = valuation.details ? JSON.parse(valuation.details) : null;
+        
+        // Parse details to get industry and size
+        const valuationDetails = details || {};
+        
+        const companyData = {
+          companyName: valuation.companyName,
+          industry: valuationDetails.industry || "Allgemein",
+          size: valuationDetails.size || "Mittel",
+          revenue: latestData.revenue,
+          ebitda: latestData.ebitda,
+          equityRatio: (latestData.totalEquity / latestData.totalAssets) * 100,
+          currentRatio: details?.ratios?.currentRatio || 1,
+          growthRate: forecastResult.insights.averageGrowthRate,
+        };
+
+        // Generate AI insights
+        const aiInsights = await generateAIInsights(companyData);
+
+        // Save to database
+        await createForecast({
+          valuationId: input.valuationId,
+          years: JSON.stringify(forecastResult.forecast),
+          assumptions: JSON.stringify(forecastResult.insights),
+          risks: JSON.stringify(aiInsights.risks),
+          opportunities: JSON.stringify(aiInsights.opportunities),
+          marketTrends: JSON.stringify(aiInsights.industryTrends),
+        });
+
+        return {
+          forecast: forecastResult,
+          aiInsights,
+        };
+      }),
   }),
 
   // Reports Router

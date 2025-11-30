@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -269,6 +269,287 @@ function TimeSeriesCharts({ valuationId }: { valuationId: number | null }) {
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+// Forecast Section Component
+function ForecastSection({ valuationId }: { valuationId: number | null }) {
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [forecastData, setForecastData] = useState<any>(null);
+  
+  const generateForecastMutation = trpc.forecast.generateWithInsights.useMutation({
+    onSuccess: (data) => {
+      setForecastData(data);
+      setIsGenerating(false);
+      toast.success("Prognose erfolgreich erstellt!");
+    },
+    onError: (error) => {
+      setIsGenerating(false);
+      toast.error(`Fehler: ${error.message}`);
+    },
+  });
+
+  const handleGenerateForecast = () => {
+    if (!valuationId) return;
+    setIsGenerating(true);
+    generateForecastMutation.mutate({ valuationId });
+  };
+
+  if (!forecastData && !isGenerating) {
+    return (
+      <Card className="mb-8 border-2 border-primary/20">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <TrendingUp className="h-6 w-6 text-primary" />
+            KI-gestützte 3-Jahres-Prognose
+          </CardTitle>
+          <CardDescription>
+            Erhalten Sie eine detaillierte Finanzprognose und KI-basierte Empfehlungen für Ihr Unternehmen
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button onClick={handleGenerateForecast} size="lg" className="w-full">
+            <TrendingUp className="mr-2 h-5 w-5" />
+            Prognose & Insights generieren
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isGenerating) {
+    return (
+      <Card className="mb-8">
+        <CardContent className="flex flex-col items-center justify-center py-12">
+          <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+          <p className="text-lg font-medium">KI-Analyse läuft...</p>
+          <p className="text-sm text-muted-foreground">Dies kann bis zu 30 Sekunden dauern</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const { forecast, aiInsights } = forecastData;
+
+  // Prepare combined data for chart (historical + forecast)
+  const combinedData = [
+    ...forecast.historicalData.map((d: any) => ({
+      year: d.year,
+      revenue: d.revenue,
+      ebitda: d.ebitda,
+      type: 'Historisch',
+    })),
+    ...forecast.forecast.map((d: any) => ({
+      year: d.year,
+      revenue: d.revenue,
+      ebitda: d.ebitda,
+      type: 'Prognose',
+    })),
+  ];
+
+  return (
+    <div className="space-y-6 mb-8">
+      {/* Forecast Charts */}
+      <Card>
+        <CardHeader>
+          <CardTitle>3-Jahres-Finanzprognose</CardTitle>
+          <CardDescription>
+            Basierend auf historischen Daten und Wachstumstrends
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Revenue Forecast */}
+            <div>
+              <h4 className="text-sm font-medium mb-4">Umsatzentwicklung</h4>
+              <ResponsiveContainer width="100%" height={300}>
+                <LineChart data={combinedData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="year" />
+                  <YAxis tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`} />
+                  <Tooltip formatter={(value: number) => `CHF ${value.toLocaleString("de-CH")}`} />
+                  <Legend />
+                  <Line 
+                    type="monotone" 
+                    dataKey="revenue" 
+                    stroke={COLORS.primary} 
+                    strokeWidth={2} 
+                    name="Umsatz"
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* EBITDA Forecast */}
+            <div>
+              <h4 className="text-sm font-medium mb-4">EBITDA-Entwicklung</h4>
+              <ResponsiveContainer width="100%" height={300}>
+                <LineChart data={combinedData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="year" />
+                  <YAxis tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`} />
+                  <Tooltip formatter={(value: number) => `CHF ${value.toLocaleString("de-CH")}`} />
+                  <Legend />
+                  <Line 
+                    type="monotone" 
+                    dataKey="ebitda" 
+                    stroke={COLORS.chart2} 
+                    strokeWidth={2} 
+                    name="EBITDA"
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Forecast Summary */}
+          <div className="mt-6 p-4 bg-accent/50 rounded-lg">
+            <h4 className="font-semibold mb-2">Prognose-Insights</h4>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div>
+                <p className="text-sm text-muted-foreground">Durchschn. Wachstum</p>
+                <p className="text-lg font-bold">{forecast.insights.averageGrowthRate}%</p>
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">CAGR</p>
+                <p className="text-lg font-bold">{forecast.insights.revenueCAGR}%</p>
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">EBITDA-Margin</p>
+                <p className="text-lg font-bold">{forecast.insights.ebitdaMarginTrend}</p>
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground">Finanzielle Gesundheit</p>
+                <p className="text-lg font-bold capitalize">{forecast.insights.financialHealth}</p>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* AI Insights Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Improvements */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-green-500" />
+              Verbesserungsvorschläge
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3">
+              {aiInsights.improvements.map((item: string, index: number) => (
+                <li key={index} className="flex gap-2">
+                  <span className="text-primary mt-1">•</span>
+                  <span className="text-sm">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        {/* Industry Trends */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-blue-500" />
+              Branchen-Trends
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3">
+              {aiInsights.industryTrends.map((item: string, index: number) => (
+                <li key={index} className="flex gap-2">
+                  <span className="text-primary mt-1">•</span>
+                  <span className="text-sm">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        {/* Urgent Topics */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-yellow-500" />
+              Dringende Themen
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3">
+              {aiInsights.urgentTopics.map((item: string, index: number) => (
+                <li key={index} className="flex gap-2">
+                  <span className="text-primary mt-1">•</span>
+                  <span className="text-sm">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        {/* Scaling Strategies */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <TrendingUp className="h-5 w-5 text-purple-500" />
+              Skalierungsstrategien
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3">
+              {aiInsights.scalingStrategies.map((item: string, index: number) => (
+                <li key={index} className="flex gap-2">
+                  <span className="text-primary mt-1">•</span>
+                  <span className="text-sm">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        {/* Risks */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <XCircle className="h-5 w-5 text-red-500" />
+              Risiken
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3">
+              {aiInsights.risks.map((item: string, index: number) => (
+                <li key={index} className="flex gap-2">
+                  <span className="text-primary mt-1">•</span>
+                  <span className="text-sm">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+
+        {/* Opportunities */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <DollarSign className="h-5 w-5 text-green-500" />
+              Chancen
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-3">
+              {aiInsights.opportunities.map((item: string, index: number) => (
+                <li key={index} className="flex gap-2">
+                  <span className="text-primary mt-1">•</span>
+                  <span className="text-sm">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }
 
@@ -608,6 +889,9 @@ export default function DetailedValuationResult() {
 
           {/* Time Series Charts - 3-Jahres-Vergleich */}
           <TimeSeriesCharts valuationId={valuationId} />
+
+          {/* KI-Prognose & Insights */}
+          <ForecastSection valuationId={valuationId} />
 
           {/* Valuation Adjustments */}
           {adjustments && adjustments.length > 0 && (
