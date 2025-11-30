@@ -257,9 +257,12 @@ export const appRouter = router({
         })
       )
       .mutation(async ({ input, ctx }) => {
+        console.log("[calculateDetailed] Starting calculation...");
         // Use real income statement data if available, otherwise estimate from balance sheet
         const latestBalance = input.balanceSheets[input.balanceSheets.length - 1];
         const latestIncomeStatement = input.incomeStatements[input.incomeStatements.length - 1];
+        console.log("[calculateDetailed] Latest balance:", latestBalance);
+        console.log("[calculateDetailed] Latest income statement:", latestIncomeStatement);
         
         let revenue: number;
         let ebitda: number;
@@ -278,12 +281,14 @@ export const appRouter = router({
         }
         
         // Calculate detailed valuation
+        console.log("[calculateDetailed] Calling calculateDetailedValuation with revenue:", revenue, "ebitda:", ebitda);
         const result = calculateDetailedValuation(
           input.balanceSheets, 
           revenue, 
           ebitda, 
           input.industry
         );
+        console.log("[calculateDetailed] Calculation complete. Result:", result);
 
         // Calculate totals for detailed balance
         const totalLiabilities = latestBalance.accountsPayable + latestBalance.shortTermDebt + 
@@ -298,6 +303,7 @@ export const appRouter = router({
         // For now, skip saving detailed balance until we refactor the schema
 
         // Create valuation record
+        console.log("[calculateDetailed] Saving to database...");
         const valuationId = await createValuation({
           userId: ctx.user.id,
           companyName: input.companyName,
@@ -310,8 +316,9 @@ export const appRouter = router({
           details: JSON.stringify(result),
         });
 
+        console.log("[calculateDetailed] Saved! ValuationId:", valuationId);
         return {
-          valuationId,
+          valuationId: valuationId,
           result,
         };
       }),
@@ -359,7 +366,7 @@ export const appRouter = router({
         
         return {
           ...result,
-          valuationId: valuation.id,
+          valuationId: valuation,
         };
       }),
   }),

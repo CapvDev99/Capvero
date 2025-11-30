@@ -134,7 +134,7 @@ export default function DetailedValuation() {
   const calculateDetailedMutation = trpc.valuations.calculateDetailed.useMutation({
     onSuccess: (data) => {
       toast.success("Bewertung erfolgreich berechnet!");
-      setLocation(`/dashboard/detailed-valuation-result/${data.valuationId}`);
+      setLocation(`/dashboard/detailed-valuation/result/${data.valuationId}`);
     },
     onError: (error) => {
       toast.error(`Fehler bei der Bewertung: ${error.message}`);
@@ -168,23 +168,42 @@ export default function DetailedValuation() {
       return;
     }
 
-    // Validate balance sheets (check uploaded data OR manual input)
-    const currentBS = balanceSheets[currentYearIndex];
-    const totalAssets = calculateTotalAssets(currentBS);
-    const totalLiabilitiesAndEquity = calculateTotalLiabilitiesAndEquity(currentBS);
+    // Validate balance sheets: Check if ANY year has data (uploaded OR manual)
+    const hasAnyBalanceData = balanceSheets.some(bs => {
+      const assets = calculateTotalAssets(bs);
+      const liabilities = calculateTotalLiabilitiesAndEquity(bs);
+      return assets > 0 || liabilities > 0;
+    });
 
-    if (!hasUploadedData && (totalAssets === 0 || totalLiabilitiesAndEquity === 0)) {
+    if (!hasAnyBalanceData) {
       toast.error("Bitte geben Sie mindestens einige Bilanzpositionen ein oder laden Sie eine Datei hoch");
       return;
     }
 
-    // Call backend API
+    // Filter out years with no data (all zeros)
+    const validBalanceSheets = balanceSheets.filter(bs => {
+      const assets = calculateTotalAssets(bs);
+      const liabilities = calculateTotalLiabilitiesAndEquity(bs);
+      return assets > 0 || liabilities > 0;
+    });
+
+    const validIncomeStatements = incomeStatements.filter(is => {
+      return is.revenue > 0 || is.ebitda > 0 || is.netProfit > 0;
+    });
+
+    // Ensure at least one year of data
+    if (validBalanceSheets.length === 0) {
+      toast.error("Bitte geben Sie mindestens f\u00fcr ein Jahr Bilanzdaten ein");
+      return;
+    }
+
+    // Call backend API with only valid years
     calculateDetailedMutation.mutate({
       companyName,
       industry,
       companySize,
-      balanceSheets,
-      incomeStatements,
+      balanceSheets: validBalanceSheets,
+      incomeStatements: validIncomeStatements.length > 0 ? validIncomeStatements : incomeStatements.slice(-1), // At least one year
     });
   };
 

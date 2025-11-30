@@ -94,8 +94,25 @@ export async function createValuation(data: InsertValuation) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   
-  const result = await db.insert(valuations).values(data);
-  return { id: Number((result as any).insertId) };
+  try {
+    console.log("[createValuation] Inserting valuation...", { companyName: data.companyName, method: data.method });
+    const result = await db.insert(valuations).values(data);
+    console.log("[createValuation] Insert result:", result);
+    
+    // Extract insertId from result
+    const insertId = (result as any)[0]?.insertId || (result as any).insertId;
+    console.log("[createValuation] Extracted insertId:", insertId);
+    
+    if (!insertId) {
+      console.error("[createValuation] No insertId in result!", result);
+      throw new Error("Failed to get insertId from database");
+    }
+    
+    return Number(insertId);
+  } catch (error) {
+    console.error("[createValuation] Error:", error);
+    throw error;
+  }
 }
 
 export async function getValuationById(id: number) {

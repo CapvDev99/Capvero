@@ -126,3 +126,10 @@
 - [x] Upload-Validierung fixen (prüfe uploadedData statt nur manuelle Eingabe)
 - [x] Upload-Validierung gefixt (v2.9)
 - [ ] Testing mit Bexio Bilanz + Erfolgsrechnung
+
+
+## Bugs & Issues (Neu gemeldet - 30.11.2025)
+- [x] Bewertung-Berechnung schlägt fehl nach Upload (GEFIXT: Validierung prüft jetzt alle Jahre)
+- [x] Dashboard → Details anzeigen → 404 Fehler (GEFIXT: Route-Mismatch behoben)
+- [x] PDF-Download → 404 Fehler (GEFIXT: Placeholder implementiert)
+- [x] Bewertung-Berechnung hängt/timeout (GEFIXT: Filtert leere Jahre vor dem Senden)

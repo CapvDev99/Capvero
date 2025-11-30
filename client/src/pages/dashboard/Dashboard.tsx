@@ -184,12 +184,12 @@ export default function Dashboard() {
                   </CardHeader>
                   <CardContent>
                     <div className="flex gap-2">
-                      <Link href={`/dashboard/valuation/${valuation.id}`}>
+                      <Link href={getDetailsUrl(valuation)}>
                         <Button variant="outline" size="sm">
                           Details anzeigen
                         </Button>
                       </Link>
-                      <Button variant="ghost" size="sm">
+                      <Button variant="ghost" size="sm" onClick={() => handlePdfDownload(valuation.id)}>
                         <FileText className="mr-2 h-4 w-4" />
                         PDF Download
                       </Button>
@@ -212,6 +212,26 @@ function getMethodName(method: string): string {
     MARKET: "Marktwertmethode",
     SUBSTANCE: "Substanzwertmethode",
     PRACTITIONERS: "Praktikermethode",
+    COMPREHENSIVE: "Umfassende Bewertung",
   };
   return names[method] || method;
+}
+
+function getDetailsUrl(valuation: any): string {
+  // Check if it's a detailed valuation (has mode field)
+  if (valuation.mode === "DETAILED") {
+    return `/dashboard/detailed-valuation/result/${valuation.id}`;
+  }
+  // For COMPREHENSIVE valuations
+  if (valuation.method === "COMPREHENSIVE") {
+    return `/dashboard/comprehensive-result?id=${valuation.id}`;
+  }
+  // For single-method valuations (EBITDA, DCF, etc.)
+  return `/dashboard/result/${valuation.method.toLowerCase()}?id=${valuation.id}`;
+}
+
+function handlePdfDownload(valuationId: number) {
+  // TODO: Implement PDF download
+  console.log("PDF Download for valuation:", valuationId);
+  alert("PDF-Download wird in K\u00fcrze implementiert!");
 }

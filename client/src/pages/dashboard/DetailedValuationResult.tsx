@@ -82,7 +82,17 @@ export default function DetailedValuationResult() {
   const details = typeof valuation.details === 'string' 
     ? JSON.parse(valuation.details) 
     : valuation.details as any;
-  const metrics = details?.metrics || {};
+  
+  // Handle both metrics and ratios (backend uses 'ratios')
+  const metrics = details?.ratios || details?.metrics || {
+    currentRatio: 0,
+    quickRatio: 0,
+    cashRatio: 0,
+    equityRatio: 0,
+    debtToEquity: 0,
+    currentAssets: 0,
+    fixedAssets: 0,
+  };
   const adjustments = details?.adjustments || [];
 
   // Prepare chart data
