@@ -94,7 +94,7 @@ export default function Dashboard() {
         </div>
 
         {/* Quick Actions */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
+        <div className="grid md:grid-cols-4 gap-6 mb-12">
           <Link href="/dashboard/valuation-mode">
             <Card className="cursor-pointer hover:border-primary transition-colors">
               <CardHeader>
@@ -108,6 +108,23 @@ export default function Dashboard() {
                 <Button className="w-full">
                   <Plus className="mr-2 h-4 w-4" />
                   Bewertung erstellen
+                </Button>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link href="/dashboard/compare">
+            <Card className="cursor-pointer hover:border-primary transition-colors">
+              <CardHeader>
+                <TrendingUp className="h-10 w-10 text-chart-2 mb-2" />
+                <CardTitle>Vergleichen</CardTitle>
+                <CardDescription>
+                  Bewertungen side-by-side vergleichen
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Button variant="outline" className="w-full">
+                  Vergleich starten
                 </Button>
               </CardContent>
             </Card>

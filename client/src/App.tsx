@@ -15,6 +15,7 @@ import ComprehensiveResult from "./pages/dashboard/ComprehensiveResult";
 import ValuationModeSelection from "./pages/dashboard/ValuationModeSelection";
 import DetailedValuation from "./pages/dashboard/DetailedValuation";
 import DetailedValuationResult from "./pages/dashboard/DetailedValuationResult";
+import CompareValuations from "./pages/dashboard/CompareValuations";
 
 function Router() {
   return (
@@ -29,6 +30,7 @@ function Router() {
       <Route path={"/dashboard/comprehensive-result"} component={ComprehensiveResult} />
       <Route path="/dashboard/detailed-valuation" component={DetailedValuation} />
       <Route path="/dashboard/detailed-valuation/result/:id" component={DetailedValuationResult} />
+      <Route path="/dashboard/compare" component={CompareValuations} />
       <Route path={"/dashboard/result/:method"} component={ValuationResult} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

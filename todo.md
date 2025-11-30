@@ -181,3 +181,9 @@
 - [ ] PDF-Download fixen (S3-Upload-Problem beheben) - TEILWEISE: Frontend-Button implementiert, PDFKit-Problem bleibt
 - [x] Zeitreihen-Charts für 3-Jahres-Vergleich (Umsatz, EBITDA, Eigenkapitalquote) - IMPLEMENTIERT: LineCharts für 4 Kennzahlen
 - [x] Excel-Export für Bewertungsergebnisse - IMPLEMENTIERT: 3 Sheets (Übersicht, Kennzahlen, Empfehlung)
+
+
+## Neue Features Phase 2 (30.11.2025 - 18:20)
+- [x] PDF-Download mit jsPDF fixen (Alternative zu PDFKit) - GEFIXT: jsPDF funktioniert perfekt!
+- [x] Vergleichs-Ansicht für mehrere Bewertungen (Side-by-Side) - IMPLEMENTIERT: Charts + Tabelle
+- [ ] Bewertungs-Historie Timeline-Ansicht mit Trend-Analyse - VERSCHOBEN: Zu komplex für aktuelle Session

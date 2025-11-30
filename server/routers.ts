@@ -573,7 +573,7 @@ export const appRouter = router({
         valuationId: z.number(),
       }))
       .mutation(async ({ ctx, input }) => {
-        const { generateDetailedReport } = await import("./lib/pdf/detailedReport");
+        const { generateDetailedReportJsPDF } = await import("./lib/pdf/detailedReportJsPDF");
         
         // Get valuation data
         const valuation = await getValuationById(input.valuationId);
@@ -588,7 +588,7 @@ export const appRouter = router({
         const details = JSON.parse(valuation.details);
 
         // Generate PDF
-        const { fileKey, fileUrl, fileName } = await generateDetailedReport(
+        const { fileKey, fileUrl, fileName } = await generateDetailedReportJsPDF(
           {
             valuationId: valuation.id,
             companyName: valuation.companyName,
