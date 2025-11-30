@@ -117,7 +117,10 @@
 ## Phase 13: Erfolgsrechnung-Integration (Aktuelle Phase)
 - [x] Datenbank-Schema um Erfolgsrechnung erweitern (income_statements Tabelle)
 - [x] Erfolgsrechnung-Felder: Umsatz, Materialaufwand, Personalaufwand, Betriebsaufwand, EBITDA, Abschreibungen, Zinsaufwand, Jahresgewinn
-- [ ] Frontend: Erfolgsrechnung-Tab zum DetailedValuation-Formular hinzufügen
+- [x] Frontend: IncomeStatementSection Komponente erstellt
+- [x] Backend-Router um incomeStatements erweitert
+- [x] Intelligente Fallback-Logik (echte Daten vs. Schätzung)
+- [ ] IncomeStatementSection in DetailedValuation UI einbinden
 - [ ] PDF/Excel-Extraktor um Erfolgsrechnung-Parsing erweitern
 - [ ] Bewertungslogik: Verwende echte EBITDA/Revenue statt Schätzungen
 - [ ] Upload-Validierung fixen (prüfe uploadedData statt nur manuelle Eingabe)

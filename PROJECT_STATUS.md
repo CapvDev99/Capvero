@@ -1,8 +1,8 @@
 # Capvero - Projekt Status & Continuity Dokumentation
 
 **Datum:** 30. November 2025  
-**Version:** v2.6 - Erfolgsrechnung-Integration (Datenbank)  
-**Checkpoint:** income_statements Tabelle erstellt mit 17 Feldern (Revenue, EBITDA, Net Profit, etc.), DB-Helper implementiert, bereit für Frontend-Integration
+**Version:** v2.7 - Erfolgsrechnung Frontend & Backend Integration  
+**Checkpoint:** IncomeStatementSection Komponente mit 10 Feldern erstellt, automatische EBITDA/EBIT/Net Profit Berechnung, Backend-Router erweitert, intelligente Fallback-Logik (echte Daten vs. Schätzung), bereit für UI-Integration und PDF-Extraktor-Erweiterung
 
 ---
 

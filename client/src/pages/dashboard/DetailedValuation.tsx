@@ -10,6 +10,7 @@ import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { FileUploadSection } from "@/components/FileUploadSection";
+import { IncomeStatementSection, type IncomeStatementData } from "@/components/IncomeStatementSection";
 
 interface BalanceSheetData {
   year: number;
@@ -78,6 +79,25 @@ export default function DetailedValuation() {
   
   const [currentYearIndex, setCurrentYearIndex] = useState(0);
 
+  // Income Statement Data for 3 years
+  const [incomeStatements, setIncomeStatements] = useState<IncomeStatementData[]>([
+    {
+      year: new Date().getFullYear() - 2,
+      revenue: 0, costOfGoodsSold: 0, personnelExpenses: 0, operatingExpenses: 0,
+      ebitda: 0, depreciation: 0, ebit: 0, interestExpense: 0, taxExpense: 0, netProfit: 0,
+    },
+    {
+      year: new Date().getFullYear() - 1,
+      revenue: 0, costOfGoodsSold: 0, personnelExpenses: 0, operatingExpenses: 0,
+      ebitda: 0, depreciation: 0, ebit: 0, interestExpense: 0, taxExpense: 0, netProfit: 0,
+    },
+    {
+      year: new Date().getFullYear(),
+      revenue: 0, costOfGoodsSold: 0, personnelExpenses: 0, operatingExpenses: 0,
+      ebitda: 0, depreciation: 0, ebit: 0, interestExpense: 0, taxExpense: 0, netProfit: 0,
+    },
+  ]);
+
   const updateBalanceSheet = (field: keyof BalanceSheetData, value: string) => {
     const numValue = parseFloat(value) || 0;
     setBalanceSheets(prev => {
@@ -142,6 +162,7 @@ export default function DetailedValuation() {
       industry,
       companySize,
       balanceSheets,
+      incomeStatements,
     });
   };
 

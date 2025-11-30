@@ -239,26 +239,49 @@ export const appRouter = router({
               currentYearProfit: z.number(),
             })
           ),
+          incomeStatements: z.array(
+            z.object({
+              year: z.number(),
+              revenue: z.number(),
+              costOfGoodsSold: z.number(),
+              personnelExpenses: z.number(),
+              operatingExpenses: z.number(),
+              ebitda: z.number(),
+              depreciation: z.number(),
+              ebit: z.number(),
+              interestExpense: z.number(),
+              taxExpense: z.number(),
+              netProfit: z.number(),
+            })
+          ),
         })
       )
       .mutation(async ({ input, ctx }) => {
-        // Calculate revenue and EBITDA from balance sheet
+        // Use real income statement data if available, otherwise estimate from balance sheet
         const latestBalance = input.balanceSheets[input.balanceSheets.length - 1];
-        const totalAssets = latestBalance.cash + latestBalance.accountsReceivable + latestBalance.inventory + 
-                           latestBalance.prepaidExpenses + latestBalance.otherCurrentAssets + 
-                           latestBalance.financialInvestments + latestBalance.tangibleAssets + latestBalance.intangibleAssets;
+        const latestIncomeStatement = input.incomeStatements[input.incomeStatements.length - 1];
         
-        // Estimate revenue (conservative: 1.5x total assets)
-        const estimatedRevenue = totalAssets * 1.5;
+        let revenue: number;
+        let ebitda: number;
         
-        // Estimate EBITDA (conservative: 15% of revenue)
-        const estimatedEBITDA = estimatedRevenue * 0.15;
+        if (latestIncomeStatement && latestIncomeStatement.revenue > 0) {
+          // Use real data from income statement
+          revenue = latestIncomeStatement.revenue;
+          ebitda = latestIncomeStatement.ebitda;
+        } else {
+          // Fallback: Estimate from balance sheet
+          const totalAssets = latestBalance.cash + latestBalance.accountsReceivable + latestBalance.inventory + 
+                             latestBalance.prepaidExpenses + latestBalance.otherCurrentAssets + 
+                             latestBalance.financialInvestments + latestBalance.tangibleAssets + latestBalance.intangibleAssets;
+          revenue = totalAssets * 1.5;
+          ebitda = revenue * 0.15;
+        }
         
         // Calculate detailed valuation
         const result = calculateDetailedValuation(
           input.balanceSheets, 
-          estimatedRevenue, 
-          estimatedEBITDA, 
+          revenue, 
+          ebitda, 
           input.industry
         );
 
