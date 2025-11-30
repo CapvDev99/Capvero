@@ -1,8 +1,8 @@
 # Capvero - Projekt Status & Continuity Dokumentation
 
 **Datum:** 30. November 2025  
-**Version:** v2.2 - Bilanz-Integration Phase 2  
-**Checkpoint:** PDF/Excel/CSV-Extraktion und erweiterte Bewertungslogik implementiert
+**Version:** v2.3 - Frontend File-Upload Integration  
+**Checkpoint:** Drag & Drop File-Upload mit Extraktion und Daten-Vorschau implementiert
 
 ---
 
@@ -115,12 +115,24 @@
      * Automatische Abschläge bei Schwächen
    - Schweizer Standards-konform
 
+6. **Frontend File-Upload (NEU)**
+   - Drag & Drop UI im "Datei hochladen"-Tab
+   - File-Validierung (PDF, Excel, CSV, max 10MB)
+   - Verbindung mit `trpc.fileExtraction.extractFromFile`
+   - Extraktion-Progress mit Loader-Animation
+   - Vollständige Daten-Vorschau:
+     * Jahr, Total Aktiven, Total Passiven
+     * Detaillierte Aufschlüsselung (Aktiven & Passiven)
+     * Bilanz-Validierung (Warnung bei Ungleichgewicht)
+     * "Mit diesen Daten fortfahren"-Button
+   - Component: `client/src/components/FileUploadSection.tsx`
+
 #### Noch zu implementieren:
 1. **Frontend-Integration**
-   - File-Upload UI mit Drag & Drop
-   - Extraktion-Progress-Anzeige
    - Detaillierte Bewertungsergebnis-Seite mit Kennzahlen
-   - Charts für Finanzielle Ratios
+   - Kennzahlen-Dashboard (Current Ratio, Quick Ratio, Debt-to-Equity als Cards)
+   - Qualitätsbewertungen mit Farb-Badges (excellent/good/fair/poor)
+   - Recharts-Visualisierungen für Bilanz-Struktur
 
 3. **Backend-Integration**
    - tRPC Router für detaillierte Bewertungen

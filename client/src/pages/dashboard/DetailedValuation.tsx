@@ -9,6 +9,7 @@ import { ArrowLeft, Upload, FileText, Loader2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
+import { FileUploadSection } from "@/components/FileUploadSection";
 
 interface BalanceSheetData {
   year: number;
@@ -502,27 +503,7 @@ export default function DetailedValuation() {
                 </TabsContent>
 
                 <TabsContent value="upload" className="space-y-4">
-                  <div className="border-2 border-dashed rounded-lg p-12 text-center">
-                    <Upload className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-lg font-semibold mb-2">Bilanz hochladen</h3>
-                    <p className="text-sm text-muted-foreground mb-6">
-                      Laden Sie Ihre Bexio-Bilanz als PDF, Excel oder CSV hoch
-                    </p>
-                    <Input
-                      type="file"
-                      accept=".pdf,.xlsx,.xls,.csv"
-                      onChange={handleFileUpload}
-                      className="max-w-md mx-auto"
-                    />
-                    {uploadedFile && (
-                      <div className="mt-4 p-4 bg-muted rounded-lg inline-block">
-                        <p className="text-sm font-medium">{uploadedFile.name}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {(uploadedFile.size / 1024).toFixed(2)} KB
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                  <FileUploadSection />
 
                   <div className="bg-muted/50 p-4 rounded-lg">
                     <h4 className="font-medium mb-2">Unterstützte Formate:</h4>

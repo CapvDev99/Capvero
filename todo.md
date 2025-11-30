@@ -91,3 +91,19 @@
 - [ ] Validierung und Fehlerbehandlung für Uploads
 - [ ] Testing der neuen Features
 - [ ] Vorbereitung für spätere Bexio API-Integration
+
+
+## Phase 12: Frontend-Integration & Deployment (Aktuelle Phase)
+- [x] File-Upload UI mit Drag & Drop im "Datei hochladen"-Tab
+- [x] Verbindung mit trpc.fileExtraction.extractFromFile
+- [x] Extraktion-Progress-Anzeige
+- [x] Daten-Vorschau der extrahierten Bilanz zur Überprüfung
+- [ ] Detaillierte Bewertungsergebnis-Seite erstellen
+- [ ] Kennzahlen-Dashboard (Current Ratio, Quick Ratio, Debt-to-Equity als Cards)
+- [ ] Qualitätsbewertungen mit Farb-Badges (excellent/good/fair/poor)
+- [ ] Recharts-Visualisierungen für Bilanz-Struktur
+- [ ] Backend tRPC Router für valuations.calculateDetailed
+- [ ] Testing der neuen Features
+- [ ] GitHub Push zu CapveroZero via gh CLI
+- [ ] Vercel Deployment via MCP Connector
+- [ ] Domain-Konfiguration für capvero.ch
