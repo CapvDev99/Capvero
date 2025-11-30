@@ -196,3 +196,9 @@
 - [x] Skalierungsstrategien: Konkrete Wachstums- und Optimierungsempfehlungen - IMPLEMENTIERT
 - [x] Visualisierung: Charts für prognostizierte vs. historische Entwicklung - IMPLEMENTIERT (LineCharts)
 - [x] Integration in DetailedValuationResult Page - IMPLEMENTIERT (ForecastSection Komponente)
+
+
+## Bug-Fix: KI-Prognose Fehler-Handling (30.11.2025 - 18:58)
+- [x] Historische Daten werden jetzt korrekt in DB gespeichert - GEFIXT: createDetailedBalance & createIncomeStatement aufgerufen
+- [x] Neue Bewertungen haben automatisch 3-Jahres-Daten für Prognose-Feature
+- [ ] Alte Bewertungen (vor diesem Fix) haben keine historischen Daten - User muss neue Bewertung erstellen

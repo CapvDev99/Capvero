@@ -1,0 +1,9 @@
+{
+  "query": "SELECT id, valuationId, year FROM detailed_balances WHERE valuationId = 210001 ORDER BY year",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 4TJwh6p9YQNb1jY.1f4a86140d98 --database mnLNWP6MVi7HKvLEBsLcpt --execute SELECT id, valuationId, year FROM detailed_balances WHERE valuationId = 210001 ORDER BY year",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 157
+}

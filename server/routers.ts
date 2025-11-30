@@ -15,6 +15,7 @@ import {
   getReportsByUserId,
   createDetailedBalance,
   getDetailedBalancesByValuationId,
+  createIncomeStatement,
   getIncomeStatementsByValuationId
 } from "./db";
 import { calculateComprehensive } from "./lib/valuations/comprehensive";
@@ -325,10 +326,6 @@ export const appRouter = router({
         const totalEquity = latestBalance.shareCapital + latestBalance.retainedEarnings + latestBalance.currentYearProfit;
         const totalLiabilitiesAndEquity = totalLiabilities + totalEquity;
         
-        // Save detailed balance data (will be linked after valuation is created)
-        // Note: We'll need to update this after we have valuationId
-        // For now, skip saving detailed balance until we refactor the schema
-
         // Create valuation record
         console.log("[calculateDetailed] Saving to database...");
         const valuationId = await createValuation({
@@ -344,6 +341,68 @@ export const appRouter = router({
         });
 
         console.log("[calculateDetailed] Saved! ValuationId:", valuationId);
+        
+        // Save detailed balance data for each year
+        console.log("[calculateDetailed] Saving balance sheets...");
+        for (const balance of input.balanceSheets) {
+          const totalAssets = balance.cash + balance.accountsReceivable + balance.inventory + 
+                             balance.prepaidExpenses + balance.otherCurrentAssets + 
+                             balance.financialInvestments + balance.tangibleAssets + balance.intangibleAssets;
+          const totalLiabilities = balance.accountsPayable + balance.shortTermDebt + 
+                                  balance.accruedExpenses + balance.socialSecurityPayables + 
+                                  balance.otherCurrentLiabilities + balance.longTermDebt + 
+                                  balance.provisions;
+          const totalEquity = balance.shareCapital + balance.retainedEarnings + balance.currentYearProfit;
+          const totalLiabilitiesAndEquity = totalLiabilities + totalEquity;
+          
+          await createDetailedBalance({
+            valuationId,
+            userId: ctx.user.id,
+            year: balance.year,
+            cash: balance.cash,
+            accountsReceivable: balance.accountsReceivable,
+            inventory: balance.inventory,
+            prepaidExpenses: balance.prepaidExpenses,
+            otherCurrentAssets: balance.otherCurrentAssets,
+            financialInvestments: balance.financialInvestments,
+            tangibleAssets: balance.tangibleAssets,
+            intangibleAssets: balance.intangibleAssets,
+            accountsPayable: balance.accountsPayable,
+            shortTermDebt: balance.shortTermDebt,
+            accruedExpenses: balance.accruedExpenses,
+            socialSecurityPayables: balance.socialSecurityPayables,
+            otherCurrentLiabilities: balance.otherCurrentLiabilities,
+            longTermDebt: balance.longTermDebt,
+            provisions: balance.provisions,
+            shareCapital: balance.shareCapital,
+            retainedEarnings: balance.retainedEarnings,
+            currentYearProfit: balance.currentYearProfit,
+            totalAssets,
+            totalLiabilitiesAndEquity,
+          });
+        }
+        
+        // Save income statement data for each year
+        console.log("[calculateDetailed] Saving income statements...");
+        for (const income of input.incomeStatements) {
+          await createIncomeStatement({
+            valuationId,
+            userId: ctx.user.id,
+            year: income.year,
+            revenue: income.revenue,
+            costOfGoodsSold: income.costOfGoodsSold,
+            personnelExpenses: income.personnelExpenses,
+            operatingExpenses: income.operatingExpenses,
+            ebitda: income.ebitda,
+            depreciation: income.depreciation,
+            ebit: income.ebit,
+            interestExpense: income.interestExpense,
+            taxExpense: income.taxExpense,
+            netProfit: income.netProfit,
+          });
+        }
+        
+        console.log("[calculateDetailed] All data saved successfully!");
         return {
           valuationId: valuationId,
           result,
