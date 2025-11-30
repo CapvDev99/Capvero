@@ -159,3 +159,8 @@
 - [x] "Detaillierte Methodenanalyse" umbenannt zu "Bewertungsgrundlage" (zeigt explanation)
 - [x] Bilanzstruktur-Chart erstellen (Aktiven vs Passiven)
 - [x] Bewertungsmethoden-Vergleichs-Chart entfernt (gibt es nur bei Comprehensive Valuation)
+
+
+## Neue Features (30.11.2025 - 17:25)
+- [x] PDF-Download für DetailedValuationResult aktivieren
+- [x] Bilanz-Struktur Chart grafisch aufwerten (größere Donut-Charts, besseres Layout)

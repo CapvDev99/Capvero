@@ -539,6 +539,59 @@ export const appRouter = router({
           fileName,
         };
       }),
+
+    // Generate detailed report
+    generateDetailed: protectedProcedure
+      .input(z.object({
+        valuationId: z.number(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { generateDetailedReport } = await import("./lib/pdf/detailedReport");
+        
+        // Get valuation data
+        const valuation = await getValuationById(input.valuationId);
+        if (!valuation) {
+          throw new Error("Bewertung nicht gefunden");
+        }
+
+        if (valuation.mode !== "DETAILED") {
+          throw new Error("Diese Funktion ist nur für detaillierte Bewertungen verfügbar");
+        }
+
+        const details = JSON.parse(valuation.details);
+
+        // Generate PDF
+        const { fileKey, fileUrl, fileName } = await generateDetailedReport(
+          {
+            valuationId: valuation.id,
+            companyName: valuation.companyName,
+            valuation: valuation.valuation,
+            valuationMin: valuation.valuationMin || valuation.valuation * 0.85,
+            valuationMax: valuation.valuationMax || valuation.valuation * 1.15,
+            ratios: details.ratios,
+            adjustments: details.adjustments,
+            confidence: details.confidence,
+            explanation: details.explanation,
+            recommendation: details.recommendation,
+            createdAt: valuation.createdAt,
+          },
+          ctx.user.id
+        );
+
+        // Save report metadata to database
+        await createReport({
+          valuationId: valuation.id,
+          userId: ctx.user.id,
+          fileKey,
+          fileUrl,
+          fileName,
+        });
+
+        return {
+          fileUrl,
+          fileName,
+        };
+      }),
   }),
 
   // File Upload and Extraction

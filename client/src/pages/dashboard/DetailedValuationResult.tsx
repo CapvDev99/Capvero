@@ -28,6 +28,48 @@ const COLORS = {
   chart5: "hsl(var(--chart-5))",
 };
 
+function DownloadPDFButton({ valuationId }: { valuationId: number | null }) {
+  const generateReportMutation = trpc.reports.generateDetailed.useMutation({
+    onSuccess: (data) => {
+      toast.success("PDF-Report erfolgreich erstellt!");
+      // Open PDF in new tab
+      window.open(data.fileUrl, "_blank");
+    },
+    onError: (error) => {
+      toast.error(`Fehler: ${error.message}`);
+    },
+  });
+
+  const handleDownload = () => {
+    if (!valuationId) {
+      toast.error("Bewertung muss zuerst gespeichert werden");
+      return;
+    }
+    generateReportMutation.mutate({ valuationId });
+  };
+
+  return (
+    <Button 
+      size="lg" 
+      className="gap-2"
+      onClick={handleDownload}
+      disabled={generateReportMutation.isPending || !valuationId}
+    >
+      {generateReportMutation.isPending ? (
+        <>
+          <Loader2 className="h-4 w-4 animate-spin" />
+          Erstelle PDF...
+        </>
+      ) : (
+        <>
+          <Download className="h-4 w-4" />
+          PDF herunterladen
+        </>
+      )}
+    </Button>
+  );
+}
+
 interface QualityBadgeProps {
   quality: "excellent" | "good" | "fair" | "poor";
 }
@@ -140,10 +182,7 @@ export default function DetailedValuationResult() {
                   Detaillierte Bewertung • {new Date(valuation.createdAt).toLocaleDateString("de-CH")}
                 </p>
               </div>
-              <Button size="lg" className="gap-2">
-                <Download className="h-4 w-4" />
-                PDF herunterladen
-              </Button>
+              <DownloadPDFButton valuationId={valuationId} />
             </div>
           </div>
 
@@ -332,20 +371,21 @@ export default function DetailedValuationResult() {
                 <CardDescription>Verteilung Aktiven und Passiven</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-8">
                   <div>
-                    <h4 className="text-sm font-medium mb-2 text-center">Aktiven</h4>
-                    <ResponsiveContainer width="100%" height={200}>
+                    <h4 className="text-base font-semibold mb-4 text-center">Aktiven</h4>
+                    <ResponsiveContainer width="100%" height={300}>
                       <PieChart>
                         <Pie
                           data={balanceStructureData}
                           cx="50%"
                           cy="50%"
-                          innerRadius={40}
-                          outerRadius={80}
+                          innerRadius={70}
+                          outerRadius={120}
                           fill="#8884d8"
                           dataKey="value"
                           label={(entry) => entry.name}
+                          labelLine={true}
                         >
                           {balanceStructureData.map((entry, index) => (
                             <Cell key={`cell-${index}`} fill={index === 0 ? COLORS.primary : COLORS.chart2} />
@@ -357,15 +397,15 @@ export default function DetailedValuationResult() {
                   </div>
 
                   <div>
-                    <h4 className="text-sm font-medium mb-2 text-center">Passiven</h4>
-                    <ResponsiveContainer width="100%" height={200}>
+                    <h4 className="text-base font-semibold mb-4 text-center">Passiven</h4>
+                    <ResponsiveContainer width="100%" height={300}>
                       <PieChart>
                         <Pie
                           data={capitalStructureData}
                           cx="50%"
                           cy="50%"
-                          innerRadius={40}
-                          outerRadius={80}
+                          innerRadius={70}
+                          outerRadius={120}
                           fill="#8884d8"
                           dataKey="value"
                           label={(entry) => entry.name}
