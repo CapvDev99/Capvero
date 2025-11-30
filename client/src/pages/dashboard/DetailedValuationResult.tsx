@@ -21,11 +21,11 @@ import { toast } from "sonner";
 import { BarChart, Bar, PieChart, Pie, Cell, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 const COLORS = {
-  primary: "hsl(var(--primary))",
-  chart2: "hsl(var(--chart-2))",
-  chart3: "hsl(var(--chart-3))",
-  chart4: "hsl(var(--chart-4))",
-  chart5: "hsl(var(--chart-5))",
+  primary: "#3b82f6", // Blue
+  chart2: "#10b981", // Green
+  chart3: "#f59e0b", // Orange
+  chart4: "#8b5cf6", // Purple
+  chart5: "#ef4444", // Red
 };
 
 // Excel Export Button Component
@@ -178,6 +178,10 @@ function TimeSeriesCharts({ valuationId }: { valuationId: number | null }) {
     { valuationId: valuationId! },
     { enabled: !!valuationId }
   );
+  
+  console.log("[TimeSeriesCharts] valuationId:", valuationId);
+  console.log("[TimeSeriesCharts] isLoading:", isLoading);
+  console.log("[TimeSeriesCharts] timeSeriesData:", timeSeriesData);
 
   if (isLoading) {
     return (
@@ -195,9 +199,10 @@ function TimeSeriesCharts({ valuationId }: { valuationId: number | null }) {
     );
   }
 
-  if (!timeSeriesData || timeSeriesData.length === 0) {
-    return null;
-  }
+  // Temporarily disabled to debug
+  // if (!timeSeriesData || timeSeriesData.length === 0) {
+  //   return null;
+  // }
 
   return (
     <Card className="mb-8">
@@ -557,6 +562,9 @@ export default function DetailedValuationResult() {
   const [, setLocation] = useLocation();
   const [match, params] = useRoute("/dashboard/detailed-valuation/result/:id");
   const valuationId = params?.id ? parseInt(params.id) : null;
+  
+  console.log("[DetailedValuationResult] params:", params);
+  console.log("[DetailedValuationResult] valuationId:", valuationId);
 
   const { data: valuation, isLoading, error } = trpc.valuations.getById.useQuery(
     { id: valuationId! },

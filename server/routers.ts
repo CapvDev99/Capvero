@@ -219,6 +219,10 @@ export const appRouter = router({
         const balances = await getDetailedBalancesByValuationId(input.valuationId);
         const incomeStatements = await getIncomeStatementsByValuationId(input.valuationId);
         
+        console.log("[getTimeSeriesData] valuationId:", input.valuationId);
+        console.log("[getTimeSeriesData] balances:", JSON.stringify(balances, null, 2));
+        console.log("[getTimeSeriesData] incomeStatements:", JSON.stringify(incomeStatements, null, 2));
+        
         // Combine data by year
         const timeSeriesData = balances.map((balance: any) => {
           const income = incomeStatements.find((i: any) => i.year === balance.year);

@@ -1,0 +1,28 @@
+{
+  "query": "SELECT year, cash, accountsReceivable, inventory FROM detailed_balances WHERE valuationId = 270001 ORDER BY year",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 4TJwh6p9YQNb1jY.1f4a86140d98 --database mnLNWP6MVi7HKvLEBsLcpt --execute SELECT year, cash, accountsReceivable, inventory FROM detailed_balances WHERE valuationId = 270001 ORDER BY year",
+  "rows": [
+    {
+      "year": "2023",
+      "cash": "160000",
+      "accountsReceivable": "230000",
+      "inventory": "125000"
+    },
+    {
+      "year": "2024",
+      "cash": "170000",
+      "accountsReceivable": "245000",
+      "inventory": "132000"
+    },
+    {
+      "year": "2025",
+      "cash": "180000",
+      "accountsReceivable": "260000",
+      "inventory": "135000"
+    }
+  ],
+  "messages": [],
+  "stdout": "year\tcash\taccountsReceivable\tinventory\n2023\t160000\t230000\t125000\n2024\t170000\t245000\t132000\n2025\t180000\t260000\t135000\n",
+  "stderr": "",
+  "execution_time_ms": 88
+}

@@ -1,0 +1,37 @@
+{
+  "query": "SELECT b.year, b.totalAssets, i.revenue, i.ebitda, b.shareCapital, b.retainedEarnings, b.currentYearProfit FROM detailed_balances b LEFT JOIN income_statements i ON b.valuationId = i.valuationId AND b.year = i.year WHERE b.valuationId = 270001 ORDER BY b.year",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 4TJwh6p9YQNb1jY.1f4a86140d98 --database mnLNWP6MVi7HKvLEBsLcpt --execute SELECT b.year, b.totalAssets, i.revenue, i.ebitda, b.shareCapital, b.retainedEarnings, b.currentYearProfit FROM detailed_balances b LEFT JOIN income_statements i ON b.valuationId = i.valuationId AND b.year = i.year WHERE b.valuationId = 270001 ORDER BY b.year",
+  "rows": [
+    {
+      "year": "2023",
+      "totalAssets": "690000",
+      "revenue": "379110",
+      "ebitda": "50308",
+      "shareCapital": "331000",
+      "retainedEarnings": "56000",
+      "currentYearProfit": "0"
+    },
+    {
+      "year": "2024",
+      "totalAssets": "881000",
+      "revenue": "285900",
+      "ebitda": "-75450",
+      "shareCapital": "298000",
+      "retainedEarnings": "43000",
+      "currentYearProfit": "0"
+    },
+    {
+      "year": "2025",
+      "totalAssets": "891000",
+      "revenue": "770450",
+      "ebitda": "549350",
+      "shareCapital": "230000",
+      "retainedEarnings": "10500",
+      "currentYearProfit": "25000"
+    }
+  ],
+  "messages": [],
+  "stdout": "year\ttotalAssets\trevenue\tebitda\tshareCapital\tretainedEarnings\tcurrentYearProfit\n2023\t690000\t379110\t50308\t331000\t56000\t0\n2024\t881000\t285900\t-75450\t298000\t43000\t0\n2025\t891000\t770450\t549350\t230000\t10500\t25000\n",
+  "stderr": "",
+  "execution_time_ms": 117
+}

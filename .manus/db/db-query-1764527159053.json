@@ -1,0 +1,22 @@
+{
+  "query": "SELECT year, revenue FROM income_statements WHERE valuationId = 270001 ORDER BY year",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 4TJwh6p9YQNb1jY.1f4a86140d98 --database mnLNWP6MVi7HKvLEBsLcpt --execute SELECT year, revenue FROM income_statements WHERE valuationId = 270001 ORDER BY year",
+  "rows": [
+    {
+      "year": "2023",
+      "revenue": "379110"
+    },
+    {
+      "year": "2024",
+      "revenue": "285900"
+    },
+    {
+      "year": "2025",
+      "revenue": "770450"
+    }
+  ],
+  "messages": [],
+  "stdout": "year\trevenue\n2023\t379110\n2024\t285900\n2025\t770450\n",
+  "stderr": "",
+  "execution_time_ms": 49
+}

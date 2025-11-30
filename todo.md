@@ -202,3 +202,10 @@
 - [x] Historische Daten werden jetzt korrekt in DB gespeichert - GEFIXT: createDetailedBalance & createIncomeStatement aufgerufen
 - [x] Neue Bewertungen haben automatisch 3-Jahres-Daten für Prognose-Feature
 - [ ] Alte Bewertungen (vor diesem Fix) haben keine historischen Daten - User muss neue Bewertung erstellen
+
+
+## Bug: Charts zeigen keine Daten (30.11.2025 - 19:18)
+- [x] 3-Jahres-Vergleich Charts sind leer (Umsatz, EBITDA, Eigenkapitalquote, Bilanzsumme) - GEFIXT: CSS-Variablen durch Hex-Farben ersetzt
+- [x] Problem: SVG-Attribute unterstützen keine CSS-Variablen (`hsl(var(--primary))`)
+- [x] Lösung: Direkte Hex-Farben (#3b82f6, #10b981, #f59e0b, #8b5cf6)
+- [ ] 3-Jahres-Finanzprognose Charts müssen noch getestet werden
