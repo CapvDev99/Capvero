@@ -98,11 +98,11 @@
 - [x] Verbindung mit trpc.fileExtraction.extractFromFile
 - [x] Extraktion-Progress-Anzeige
 - [x] Daten-Vorschau der extrahierten Bilanz zur Überprüfung
-- [ ] Detaillierte Bewertungsergebnis-Seite erstellen
-- [ ] Kennzahlen-Dashboard (Current Ratio, Quick Ratio, Debt-to-Equity als Cards)
-- [ ] Qualitätsbewertungen mit Farb-Badges (excellent/good/fair/poor)
-- [ ] Recharts-Visualisierungen für Bilanz-Struktur
-- [ ] Backend tRPC Router für valuations.calculateDetailed
+- [x] Detaillierte Bewertungsergebnis-Seite erstellen
+- [x] Kennzahlen-Dashboard (Current Ratio, Quick Ratio, Debt-to-Equity als Cards)
+- [x] Qualitätsbewertungen mit Farb-Badges (excellent/good/fair/poor)
+- [x] Recharts-Visualisierungen für Bilanz-Struktur
+- [x] Backend tRPC Router für valuations.calculateDetailed
 - [ ] Testing der neuen Features
 - [ ] GitHub Push zu CapveroZero via gh CLI
 - [ ] Vercel Deployment via MCP Connector

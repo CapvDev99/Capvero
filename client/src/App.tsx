@@ -14,6 +14,7 @@ import ComprehensiveValuation from "./pages/dashboard/ComprehensiveValuation";
 import ComprehensiveResult from "./pages/dashboard/ComprehensiveResult";
 import ValuationModeSelection from "./pages/dashboard/ValuationModeSelection";
 import DetailedValuation from "./pages/dashboard/DetailedValuation";
+import DetailedValuationResult from "./pages/dashboard/DetailedValuationResult";
 
 function Router() {
   return (
@@ -26,7 +27,8 @@ function Router() {
       <Route path={"/dashboard/valuation/dcf"} component={DCFForm} />
       <Route path={"/dashboard/comprehensive-valuation"} component={ComprehensiveValuation} />
       <Route path={"/dashboard/comprehensive-result"} component={ComprehensiveResult} />
-      <Route path={"/dashboard/detailed-valuation"} component={DetailedValuation} />
+      <Route path="/dashboard/detailed-valuation" component={DetailedValuation} />
+      <Route path="/dashboard/detailed-valuation/result/:id" component={DetailedValuationResult} />
       <Route path={"/dashboard/result/:method"} component={ValuationResult} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}

@@ -12,8 +12,11 @@ import {
   createForecast,
   getForecastByValuationId,
   createReport,
-  getReportsByUserId
+  getReportsByUserId,
+  createDetailedBalance
 } from "./db";
+import { calculateComprehensive } from "./lib/valuations/comprehensive";
+import { calculateDetailedValuation } from "./lib/valuations/detailed/detailedValuation";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -207,6 +210,89 @@ export const appRouter = router({
       }),
 
     // Get available industries
+       calculateDetailed: protectedProcedure
+      .input(
+        z.object({
+          companyName: z.string(),
+          industry: z.string(),
+          companySize: z.string(),
+          balanceSheets: z.array(
+            z.object({
+              year: z.number(),
+              cash: z.number(),
+              accountsReceivable: z.number(),
+              inventory: z.number(),
+              prepaidExpenses: z.number(),
+              otherCurrentAssets: z.number(),
+              financialInvestments: z.number(),
+              tangibleAssets: z.number(),
+              intangibleAssets: z.number(),
+              accountsPayable: z.number(),
+              shortTermDebt: z.number(),
+              accruedExpenses: z.number(),
+              socialSecurityPayables: z.number(),
+              otherCurrentLiabilities: z.number(),
+              longTermDebt: z.number(),
+              provisions: z.number(),
+              shareCapital: z.number(),
+              retainedEarnings: z.number(),
+              currentYearProfit: z.number(),
+            })
+          ),
+        })
+      )
+      .mutation(async ({ input, ctx }) => {
+        // Calculate revenue and EBITDA from balance sheet
+        const latestBalance = input.balanceSheets[input.balanceSheets.length - 1];
+        const totalAssets = latestBalance.cash + latestBalance.accountsReceivable + latestBalance.inventory + 
+                           latestBalance.prepaidExpenses + latestBalance.otherCurrentAssets + 
+                           latestBalance.financialInvestments + latestBalance.tangibleAssets + latestBalance.intangibleAssets;
+        
+        // Estimate revenue (conservative: 1.5x total assets)
+        const estimatedRevenue = totalAssets * 1.5;
+        
+        // Estimate EBITDA (conservative: 15% of revenue)
+        const estimatedEBITDA = estimatedRevenue * 0.15;
+        
+        // Calculate detailed valuation
+        const result = calculateDetailedValuation(
+          input.balanceSheets, 
+          estimatedRevenue, 
+          estimatedEBITDA, 
+          input.industry
+        );
+
+        // Calculate totals for detailed balance
+        const totalLiabilities = latestBalance.accountsPayable + latestBalance.shortTermDebt + 
+                                latestBalance.accruedExpenses + latestBalance.socialSecurityPayables + 
+                                latestBalance.otherCurrentLiabilities + latestBalance.longTermDebt + 
+                                latestBalance.provisions;
+        const totalEquity = latestBalance.shareCapital + latestBalance.retainedEarnings + latestBalance.currentYearProfit;
+        const totalLiabilitiesAndEquity = totalLiabilities + totalEquity;
+        
+        // Save detailed balance data (will be linked after valuation is created)
+        // Note: We'll need to update this after we have valuationId
+        // For now, skip saving detailed balance until we refactor the schema
+
+        // Create valuation record
+        const valuationId = await createValuation({
+          userId: ctx.user.id,
+          companyName: input.companyName,
+          method: "COMPREHENSIVE",
+          mode: "DETAILED",
+          inputData: JSON.stringify(input),
+          valuation: Math.round(result.valuation),
+          valuationMin: Math.round(result.valuationMin),
+          valuationMax: Math.round(result.valuationMax),
+          details: JSON.stringify(result),
+        });
+
+        return {
+          valuationId,
+          result,
+        };
+      }),
+
     getIndustries: publicProcedure.query(async () => {
       const { getAvailableIndustries } = await import("./lib/valuations/ebitda");
       return getAvailableIndustries();
@@ -229,7 +315,6 @@ export const appRouter = router({
         }),
       }))
       .mutation(async ({ input, ctx }) => {
-        const { calculateComprehensive } = await import("./lib/valuations/comprehensive");
         const result = calculateComprehensive(input);
         
         // Save to database
