@@ -164,3 +164,8 @@
 ## Neue Features (30.11.2025 - 17:25)
 - [x] PDF-Download für DetailedValuationResult aktivieren
 - [x] Bilanz-Struktur Chart grafisch aufwerten (größere Donut-Charts, besseres Layout)
+
+
+## Kritische Bugs (30.11.2025 - 17:45)
+- [x] Bilanz-Struktur Chart zeigt nur Passiven-Chart (Aktiven-Chart fehlt) - GEFIXT: currentAssets/fixedAssets zum FinancialRatios Interface hinzugefügt
+- [ ] PDF-Download wirft Fehler: 500 Server Error (nicht .toLocaleString() - wahrscheinlich S3 Upload Problem)

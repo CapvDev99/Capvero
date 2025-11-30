@@ -45,6 +45,8 @@ interface FinancialRatios {
   
   // Vermögensstruktur
   workingCapital: number; // Umlaufvermögen - Kurzfristige Verbindlichkeiten
+  currentAssets: number; // Umlaufvermögen
+  fixedAssets: number; // Anlagevermögen
   totalAssets: number;
   totalLiabilities: number;
   totalEquity: number;
@@ -120,6 +122,8 @@ export function calculateFinancialRatios(balanceSheet: DetailedBalanceSheet): Fi
     equityRatio,
     debtRatio,
     workingCapital,
+    currentAssets,
+    fixedAssets,
     totalAssets,
     totalLiabilities,
     totalEquity,
