@@ -1,8 +1,8 @@
 # Capvero - Projekt Status & Continuity Dokumentation
 
 **Datum:** 30. November 2025  
-**Version:** v2.7 - Erfolgsrechnung Frontend & Backend Integration  
-**Checkpoint:** IncomeStatementSection Komponente mit 10 Feldern erstellt, automatische EBITDA/EBIT/Net Profit Berechnung, Backend-Router erweitert, intelligente Fallback-Logik (echte Daten vs. Schätzung), bereit für UI-Integration und PDF-Extraktor-Erweiterung
+**Version:** v2.8 - Erfolgsrechnung komplett integriert (Frontend, Backend, Extraktion)  
+**Checkpoint:** IncomeStatementSection in UI eingebunden, PDF/Excel/CSV-Extraktoren um Erfolgsrechnung erweitert (parseBexioIncomeStatement, mapBexioIncomeStatementAccounts), Backend extrahiert automatisch Bilanz + Erfolgsrechnung aus allen Formaten, intelligente Fallback-Logik nutzt echte EBITDA/Revenue wenn verfügbar. Bereit für Upload-Validierung-Fix und Testing.
 
 ---
 

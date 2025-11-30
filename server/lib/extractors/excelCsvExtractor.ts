@@ -187,3 +187,94 @@ export function mapBexioAccountsToCapvero(rows: BalanceSheetRow[]): {
     currentYearProfit: mapping.currentYearProfit || 0,
   };
 }
+
+/**
+ * Maps Bexio income statement account numbers to Capvero fields
+ * Swiss Chart of Accounts:
+ * 3000-3999: Revenue
+ * 4000-4999: Cost of Goods Sold
+ * 5000-5999: Personnel Expenses
+ * 6000-6999: Operating Expenses
+ * 7000-7999: Financial Expenses / Depreciation
+ * 8000-8999: Taxes
+ */
+export function mapBexioIncomeStatementAccounts(rows: BalanceSheetRow[]): {
+  year: number;
+  revenue: number;
+  costOfGoodsSold: number;
+  personnelExpenses: number;
+  operatingExpenses: number;
+  ebitda: number;
+  depreciation: number;
+  ebit: number;
+  interestExpense: number;
+  taxExpense: number;
+  netProfit: number;
+} {
+  const mapping: Record<string, number> = {};
+  
+  // Build mapping from account numbers
+  for (const row of rows) {
+    if (!row.accountNumber || typeof row.amount !== "number") continue;
+    
+    const accountNum = parseInt(row.accountNumber);
+    const amount = row.amount;
+    
+    // Revenue (3000-3999)
+    if (accountNum >= 3000 && accountNum <= 3999) {
+      mapping.revenue = (mapping.revenue || 0) + amount;
+    }
+    // Cost of Goods Sold (4000-4999)
+    else if (accountNum >= 4000 && accountNum <= 4999) {
+      mapping.costOfGoodsSold = (mapping.costOfGoodsSold || 0) + amount;
+    }
+    // Personnel Expenses (5000-5999)
+    else if (accountNum >= 5000 && accountNum <= 5999) {
+      mapping.personnelExpenses = (mapping.personnelExpenses || 0) + amount;
+    }
+    // Operating Expenses (6000-6899)
+    else if (accountNum >= 6000 && accountNum <= 6899) {
+      mapping.operatingExpenses = (mapping.operatingExpenses || 0) + amount;
+    }
+    // Depreciation (6900-6999)
+    else if (accountNum >= 6900 && accountNum <= 6999) {
+      mapping.depreciation = (mapping.depreciation || 0) + amount;
+    }
+    // Financial Expenses / Interest (7000-7999)
+    else if (accountNum >= 7000 && accountNum <= 7999) {
+      mapping.interestExpense = (mapping.interestExpense || 0) + amount;
+    }
+    // Tax Expense (8000-8999)
+    else if (accountNum >= 8000 && accountNum <= 8999) {
+      mapping.taxExpense = (mapping.taxExpense || 0) + amount;
+    }
+  }
+  
+  // Calculate EBITDA, EBIT, Net Profit
+  const revenue = mapping.revenue || 0;
+  const costOfGoodsSold = mapping.costOfGoodsSold || 0;
+  const personnelExpenses = mapping.personnelExpenses || 0;
+  const operatingExpenses = mapping.operatingExpenses || 0;
+  const depreciation = mapping.depreciation || 0;
+  const interestExpense = mapping.interestExpense || 0;
+  const taxExpense = mapping.taxExpense || 0;
+  
+  const grossProfit = revenue - costOfGoodsSold;
+  const ebitda = grossProfit - personnelExpenses - operatingExpenses;
+  const ebit = ebitda - depreciation;
+  const netProfit = ebit - interestExpense - taxExpense;
+  
+  return {
+    year: new Date().getFullYear(),
+    revenue,
+    costOfGoodsSold,
+    personnelExpenses,
+    operatingExpenses,
+    ebitda,
+    depreciation,
+    ebit,
+    interestExpense,
+    taxExpense,
+    netProfit,
+  };
+}

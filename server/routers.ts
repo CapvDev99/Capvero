@@ -3,8 +3,8 @@ import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
 import { z } from "zod";
-import { extractTextFromPDF, parseBexioBalanceSheet } from "./lib/extractors/pdfExtractor";
-import { extractFromExcel, extractFromCSV, mapBexioAccountsToCapvero } from "./lib/extractors/excelCsvExtractor";
+import { extractTextFromPDF, parseBexioBalanceSheet, parseBexioIncomeStatement } from "./lib/extractors/pdfExtractor";
+import { extractFromExcel, extractFromCSV, mapBexioAccountsToCapvero, mapBexioIncomeStatementAccounts } from "./lib/extractors/excelCsvExtractor";
 import { 
   createValuation, 
   getUserValuations, 
@@ -547,29 +547,34 @@ export const appRouter = router({
           // Decode base64
           const buffer = Buffer.from(input.fileData, "base64");
 
-          let extractedData;
+          let balanceSheetData;
+          let incomeStatementData;
 
           if (input.fileType === "pdf") {
             // Extract text from PDF
             const text = await extractTextFromPDF(buffer);
-            // Parse Bexio balance sheet
-            extractedData = parseBexioBalanceSheet(text);
+            // Parse both Bexio balance sheet and income statement
+            balanceSheetData = parseBexioBalanceSheet(text);
+            incomeStatementData = parseBexioIncomeStatement(text);
           } else if (input.fileType === "excel") {
             // Extract from Excel
             const rows = extractFromExcel(buffer);
-            extractedData = mapBexioAccountsToCapvero(rows);
+            balanceSheetData = mapBexioAccountsToCapvero(rows);
+            incomeStatementData = mapBexioIncomeStatementAccounts(rows);
           } else if (input.fileType === "csv") {
             // Extract from CSV
             const csvString = buffer.toString("utf-8");
             const rows = extractFromCSV(csvString);
-            extractedData = mapBexioAccountsToCapvero(rows);
+            balanceSheetData = mapBexioAccountsToCapvero(rows);
+            incomeStatementData = mapBexioIncomeStatementAccounts(rows);
           } else {
             throw new Error("Unsupported file type");
           }
 
           return {
             success: true,
-            data: extractedData,
+            balanceSheet: balanceSheetData,
+            incomeStatement: incomeStatementData,
           };
         } catch (error: any) {
           console.error("[File Extraction] Error:", error);

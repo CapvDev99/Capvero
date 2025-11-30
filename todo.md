@@ -120,8 +120,8 @@
 - [x] Frontend: IncomeStatementSection Komponente erstellt
 - [x] Backend-Router um incomeStatements erweitert
 - [x] Intelligente Fallback-Logik (echte Daten vs. Schätzung)
-- [ ] IncomeStatementSection in DetailedValuation UI einbinden
-- [ ] PDF/Excel-Extraktor um Erfolgsrechnung-Parsing erweitern
-- [ ] Bewertungslogik: Verwende echte EBITDA/Revenue statt Schätzungen
+- [x] IncomeStatementSection in DetailedValuation UI einbinden
+- [x] PDF/Excel-Extraktor um Erfolgsrechnung-Parsing erweitern
+- [x] Bewertungslogik: Verwende echte EBITDA/Revenue statt Schätzungen (bereits in calculateDetailed implementiert)
 - [ ] Upload-Validierung fixen (prüfe uploadedData statt nur manuelle Eingabe)
 - [ ] Testing mit Bexio Bilanz + Erfolgsrechnung

@@ -567,6 +567,12 @@ export default function DetailedValuation() {
               </div>
             </CardContent>
           </Card>
+
+          {/* Income Statement Input */}
+          <IncomeStatementSection 
+            incomeStatements={incomeStatements}
+            onUpdate={setIncomeStatements}
+          />
         </div>
       </main>
     </div>

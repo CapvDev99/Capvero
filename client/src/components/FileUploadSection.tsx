@@ -35,8 +35,8 @@ export function FileUploadSection() {
 
   const extractMutation = trpc.fileExtraction.extractFromFile.useMutation({
     onSuccess: (data) => {
-      setExtractedData(data.data);
-      toast.success("Bilanz erfolgreich extrahiert!");
+      setExtractedData(data.balanceSheet);
+      toast.success("Bilanz und Erfolgsrechnung erfolgreich extrahiert!");
     },
     onError: (error) => {
       toast.error(`Fehler beim Extrahieren: ${error.message}`);

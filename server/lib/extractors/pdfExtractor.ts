@@ -139,3 +139,94 @@ export function parseBexioBalanceSheet(text: string): {
     currentYearProfit,
   };
 }
+
+/**
+ * Parses Bexio income statement (Erfolgsrechnung) from extracted PDF text
+ * Swiss Chart of Accounts for Income Statement:
+ * 3000-3999: Revenue (Umsatz)
+ * 4000-4999: Cost of Goods Sold (Materialaufwand)
+ * 5000-5999: Personnel Expenses (Personalaufwand)
+ * 6000-6999: Operating Expenses (Betriebsaufwand)
+ * 7000-7999: Financial Expenses / Depreciation
+ * 8000-8999: Taxes
+ */
+export function parseBexioIncomeStatement(text: string): {
+  year: number;
+  revenue: number;
+  costOfGoodsSold: number;
+  personnelExpenses: number;
+  operatingExpenses: number;
+  ebitda: number;
+  depreciation: number;
+  ebit: number;
+  interestExpense: number;
+  taxExpense: number;
+  netProfit: number;
+} {
+  // Extract year from text
+  const yearMatch = text.match(/(\d{2})[.\-](\d{2})[.\-](\d{4})/);
+  const year = yearMatch ? parseInt(yearMatch[3]) : new Date().getFullYear();
+
+  // Helper function to extract amount from Bexio format
+  const extractAmount = (pattern: RegExp): number => {
+    const match = text.match(pattern);
+    if (!match) return 0;
+    
+    const amountStr = match[1].replace(/'/g, "").replace(/,/g, ".");
+    return parseFloat(amountStr) || 0;
+  };
+
+  // Revenue (3000-3999)
+  const revenue = 
+    extractAmount(/(?:3000|3001|3200|Umsatz|Ertrag|Betriebsertrag)[^\d]*([\d',.]+)/i) ||
+    extractAmount(/(?:Warenertrag|Dienstleistungsertrag)[^\d]*([\d',.]+)/i);
+
+  // Cost of Goods Sold (4000-4999)
+  const costOfGoodsSold = 
+    extractAmount(/(?:4000|4001|Materialaufwand|Warenaufwand)[^\d]*([\d',.]+)/i) ||
+    extractAmount(/(?:Handelswarenaufwand)[^\d]*([\d',.]+)/i);
+
+  // Personnel Expenses (5000-5999)
+  const personnelExpenses = 
+    extractAmount(/(?:5000|5001|Personalaufwand|Lohnaufwand)[^\d]*([\d',.]+)/i) ||
+    extractAmount(/(?:Sozialversicherungsaufwand)[^\d]*([\d',.]+)/i);
+
+  // Operating Expenses (6000-6999)
+  const operatingExpenses = 
+    extractAmount(/(?:6000|6001|Raumaufwand|Unterhalt)[^\d]*([\d',.]+)/i) ||
+    extractAmount(/(?:Verwaltungsaufwand|[Üü]briger Betriebsaufwand)[^\d]*([\d',.]+)/i) ||
+    extractAmount(/(?:Fahrzeugaufwand|Werbeaufwand)[^\d]*([\d',.]+)/i);
+
+  // Depreciation (6900-6999 or 7000-7999)
+  const depreciation = 
+    extractAmount(/(?:6900|Abschreibungen)[^\d]*([\d',.]+)/i) ||
+    extractAmount(/(?:Wertberichtigungen)[^\d]*([\d',.]+)/i);
+
+  // Interest Expense (7000-7999)
+  const interestExpense = 
+    extractAmount(/(?:7000|7001|Zinsaufwand|Finanzaufwand)[^\d]*([\d',.]+)/i);
+
+  // Tax Expense (8000-8999)
+  const taxExpense = 
+    extractAmount(/(?:8000|8001|Steueraufwand|Steuern)[^\d]*([\d',.]+)/i);
+
+  // Calculate EBITDA, EBIT, Net Profit
+  const grossProfit = revenue - costOfGoodsSold;
+  const ebitda = grossProfit - personnelExpenses - operatingExpenses;
+  const ebit = ebitda - depreciation;
+  const netProfit = ebit - interestExpense - taxExpense;
+
+  return {
+    year,
+    revenue,
+    costOfGoodsSold,
+    personnelExpenses,
+    operatingExpenses,
+    ebitda,
+    depreciation,
+    ebit,
+    interestExpense,
+    taxExpense,
+    netProfit,
+  };
+}
